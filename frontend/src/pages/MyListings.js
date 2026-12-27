@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   Truck, 
@@ -9,11 +10,12 @@ import {
   Phone
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
+import { formatDate, formatNumber, placeLabel, vehicleLabel } from '../utils/format';
 import { trucksAPI, goodsAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
 
 const MyListings = () => {
-  const { userType } = useUser();
+  const { userType, language, t } = useUser();
   const [myTrucks, setMyTrucks] = useState([]);
   const [myGoods, setMyGoods] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -31,43 +33,43 @@ const MyListings = () => {
       setMyGoods(goodsResponse.data || []);
     } catch (error) {
       console.error('Failed to fetch listings:', error);
-      toast.error('Failed to load your listings');
+      toast.error(t('loadListingsFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchMyListings();
   }, [fetchMyListings]);
 
   const handleDeleteTruck = async (truckId) => {
-    if (!window.confirm('Are you sure you want to delete this truck listing?')) {
+    if (!window.confirm(t('confirmDeleteTruck'))) {
       return;
     }
 
     try {
       await trucksAPI.delete(truckId);
-      toast.success('Truck listing deleted successfully!');
+      toast.success(t('listingDeleted'));
       setMyTrucks(myTrucks.filter(truck => truck._id !== truckId));
     } catch (error) {
       console.error('Failed to delete truck:', error);
-      toast.error(getErrorMessage(error, 'Failed to delete truck listing'));
+      toast.error(getErrorMessage(error, t('deleteFailed')));
     }
   };
 
   const handleDeleteGoods = async (goodsId) => {
-    if (!window.confirm('Are you sure you want to delete this goods listing?')) {
+    if (!window.confirm(t('confirmDeleteGoods'))) {
       return;
     }
 
     try {
       await goodsAPI.delete(goodsId);
-      toast.success('Goods listing deleted successfully!');
+      toast.success(t('listingDeleted'));
       setMyGoods(myGoods.filter(goods => goods._id !== goodsId));
     } catch (error) {
       console.error('Failed to delete goods:', error);
-      toast.error(getErrorMessage(error, 'Failed to delete goods listing'));
+      toast.error(getErrorMessage(error, t('deleteFailed')));
     }
   };
 
@@ -93,7 +95,8 @@ const MyListings = () => {
         <button
           onClick={() => handleDeleteTruck(truck._id)}
           className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-          title="Delete listing"
+          title={t('deleteListing')}
+          aria-label={t('deleteListing')}
         >
           <Trash2 className="w-5 h-5" />
         </button>
@@ -102,22 +105,21 @@ const MyListings = () => {
       <div className="space-y-3">
         <div className="flex items-center gap-2 text-gray-600">
           <Package className="w-4 h-4" />
-          <span className="text-sm capitalize">{truck.vehicleType?.replace(/-/g, ' ')}</span>
-          <span className="text-sm">• {truck.capacity?.weight} kg</span>
+          <span className="text-sm">{vehicleLabel(t, truck.vehicleType)}</span>
+          <span className="text-sm">• {formatNumber(truck.capacity?.weight)} {t('kg')}</span>
         </div>
 
         <div className="flex items-center gap-2 text-gray-600">
           <MapPin className="w-4 h-4" />
           <span className="text-sm">
-            {truck.currentLocation?.city || 'N/A'}
-            {truck.currentLocation?.state && truck.currentLocation?.state !== 'Unknown' ? `, ${truck.currentLocation.state}` : ''}
+            {[placeLabel(truck.currentLocation), placeLabel(truck.destinationLocation)].filter(Boolean).join(' → ')}
           </span>
         </div>
 
         <div className="flex items-center gap-2 text-gray-600">
           <Calendar className="w-4 h-4" />
           <span className="text-sm">
-            Available from: {new Date(truck.availableFrom).toLocaleDateString()}
+            {t('availableFrom')}: {formatDate(truck.availableFrom, language)}
           </span>
         </div>
 
@@ -132,10 +134,10 @@ const MyListings = () => {
               ? 'bg-green-100 text-green-800' 
               : 'bg-gray-100 text-gray-800'
           }`}>
-            {truck.status || 'available'}
+            {t(`status_${truck.status || 'available'}`)}
           </span>
           <span className="text-lg font-bold text-primary-green">
-            ₹{truck.pricePerKm}/km
+            ₹{truck.pricePerKm}{t('perKm')}
           </span>
         </div>
       </div>
@@ -155,16 +157,17 @@ const MyListings = () => {
             <Package className="w-6 h-6 text-green-600" />
           </div>
           <div>
-            <h3 className="font-semibold text-lg text-gray-900 capitalize">
-              {goods.cargoType?.replace(/([A-Z])/g, ' $1').trim()}
+            <h3 className="font-semibold text-lg text-gray-900">
+              {t(goods.cargoType)}
             </h3>
-            <p className="text-sm text-gray-500">{goods.weight} kg</p>
+            <p className="text-sm text-gray-500">{formatNumber(goods.weight)} {t('kg')}</p>
           </div>
         </div>
         <button
           onClick={() => handleDeleteGoods(goods._id)}
           className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-          title="Delete listing"
+          title={t('deleteListing')}
+          aria-label={t('deleteListing')}
         >
           <Trash2 className="w-5 h-5" />
         </button>
@@ -172,7 +175,7 @@ const MyListings = () => {
 
       <div className="space-y-3">
         {goods.description && (
-          <p className="text-sm text-gray-600">{goods.description}</p>
+          <p className="text-sm text-gray-600 whitespace-pre-line break-words">{goods.description}</p>
         )}
 
         <div className="flex items-center gap-2 text-gray-600">
@@ -185,7 +188,7 @@ const MyListings = () => {
         <div className="flex items-center gap-2 text-gray-600">
           <Calendar className="w-4 h-4" />
           <span className="text-sm">
-            Pickup: {new Date(goods.pickupDate).toLocaleDateString()}
+            {t('pickup')}: {formatDate(goods.pickupDate, language)}
           </span>
         </div>
 
@@ -193,7 +196,7 @@ const MyListings = () => {
           <div className="flex items-center gap-2 text-gray-600">
             <Calendar className="w-4 h-4" />
             <span className="text-sm">
-              Delivery: {new Date(goods.deliveryDate).toLocaleDateString()}
+              {t('deliverBy')}: {formatDate(goods.deliveryDate, language)}
             </span>
           </div>
         )}
@@ -207,17 +210,17 @@ const MyListings = () => {
           <div className="flex flex-wrap gap-1">
             {goods.requiresRefrigeration && (
               <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                ❄️ Refrigerated
+                ❄️ {t('refrigerationNeeded')}
               </span>
             )}
             {goods.fragile && (
               <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
-                ⚠️ Fragile
+                ⚠️ {t('fragile')}
               </span>
             )}
             {goods.requiresInsurance && (
               <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
-                🛡️ Insured
+                🛡️ {t('insuranceNeeded')}
               </span>
             )}
           </div>
@@ -231,11 +234,11 @@ const MyListings = () => {
               ? 'bg-blue-100 text-blue-800'
               : 'bg-gray-100 text-gray-800'
           }`}>
-            {goods.status || 'posted'}
+            {t(`status_${goods.status || 'posted'}`)}
           </span>
           {goods.estimatedPrice && (
             <span className="text-lg font-bold text-primary-green">
-              ₹{goods.estimatedPrice.toLocaleString()}
+              ₹{formatNumber(goods.estimatedPrice)}
             </span>
           )}
         </div>
@@ -248,8 +251,8 @@ const MyListings = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Listings</h1>
-          <p className="text-gray-600">Manage your posted trucks and goods</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('myListings')}</h1>
+          <p className="text-gray-600">{t('manageListings')}</p>
         </div>
 
         {/* Tabs */}
@@ -264,7 +267,7 @@ const MyListings = () => {
           >
             <div className="flex items-center gap-2">
               <Truck className="w-5 h-5" />
-              <span>My Trucks ({myTrucks.length})</span>
+              <span>{t('myTrucks')} ({myTrucks.length})</span>
             </div>
           </button>
           <button
@@ -277,7 +280,7 @@ const MyListings = () => {
           >
             <div className="flex items-center gap-2">
               <Package className="w-5 h-5" />
-              <span>My Goods ({myGoods.length})</span>
+              <span>{t('myGoods')} ({myGoods.length})</span>
             </div>
           </button>
         </div>
@@ -286,7 +289,7 @@ const MyListings = () => {
         {loading ? (
           <div className="text-center py-16">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-green mx-auto"></div>
-            <p className="mt-4 text-gray-600">Loading your listings...</p>
+            <p className="mt-4 text-gray-600">{t('loadingListings')}</p>
           </div>
         ) : (
           <>
@@ -301,17 +304,17 @@ const MyListings = () => {
                   <div className="text-center py-16 bg-white rounded-lg">
                     <Truck className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      No trucks posted yet
+                      {t('noTrucksPosted')}
                     </h3>
                     <p className="text-gray-600 mb-4">
-                      Start by posting your first truck listing
+                      {t('noTrucksPostedHint')}
                     </p>
-                    <a
-                      href="/post-truck"
+                    <Link
+                      to="/post-truck"
                       className="inline-block px-6 py-3 bg-primary-green text-white rounded-lg hover:bg-green-700 transition-colors"
                     >
-                      Post a Truck
-                    </a>
+                      {t('postTruck')}
+                    </Link>
                   </div>
                 )}
               </div>
@@ -328,17 +331,17 @@ const MyListings = () => {
                   <div className="text-center py-16 bg-white rounded-lg">
                     <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      No goods posted yet
+                      {t('noGoodsPosted')}
                     </h3>
                     <p className="text-gray-600 mb-4">
-                      Start by posting your first goods listing
+                      {t('noGoodsPostedHint')}
                     </p>
-                    <a
-                      href="/post-goods"
+                    <Link
+                      to="/post-goods"
                       className="inline-block px-6 py-3 bg-primary-green text-white rounded-lg hover:bg-green-700 transition-colors"
                     >
-                      Post Goods
-                    </a>
+                      {t('postGoods')}
+                    </Link>
                   </div>
                 )}
               </div>

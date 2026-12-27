@@ -94,7 +94,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 flex flex-col justify-center pt-28 pb-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         {/* Back Button */}
         <div className="mb-6">
@@ -184,6 +184,7 @@ const Login = () => {
                   type="button"
                   className="absolute inset-y-0 right-0 pr-3 flex items-center"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={language === 'hi' ? 'पासवर्ड दिखाएं या छिपाएं' : 'Show or hide password'}
                 >
                   {showPassword ? (
                     <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
@@ -197,24 +198,11 @@ const Login = () => {
               )}
             </div>
 
-            {/* Remember Me & Forgot Password */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <input
-                  id="remember-me"
-                  name="remember-me"
-                  type="checkbox"
-                  className="h-4 w-4 text-primary-green focus:ring-primary-green border-gray-300 rounded"
-                />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900">
-                  {language === 'hi' ? 'मुझे याद रखें' : 'Remember me'}
-                </label>
-              </div>
-                              <div className="text-sm">
-                  <button type="button" className="font-medium text-primary-green hover:text-primary-green-dark">
-                    {language === 'hi' ? 'पासवर्ड भूल गए?' : 'Forgot your password?'}
-                  </button>
-                </div>
+            {/* There is no automatic password reset yet, so send people to the contact page */}
+            <div className="text-sm text-right">
+              <Link to="/contact" className="font-medium text-primary-green hover:text-primary-green-dark">
+                {language === 'hi' ? 'पासवर्ड भूल गए? हमसे संपर्क करें' : 'Forgot your password? Contact us'}
+              </Link>
             </div>
 
             {/* General Error */}
@@ -243,7 +231,7 @@ const Login = () => {
           {/* Sign Up Link */}
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600">
-              {language === 'hi' ? 'क्या आपका पहले से खाता नहीं है?' : "Don't have an account?"}{' '}
+              {language === 'hi' ? 'खाता नहीं है?' : "Don't have an account?"}{' '}
               <Link
                 to="/signup"
                 className="font-medium text-primary-green hover:text-primary-green-dark transition-colors duration-200"

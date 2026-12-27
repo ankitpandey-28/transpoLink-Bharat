@@ -10,14 +10,14 @@ import toast from 'react-hot-toast';
  * Preserves the intended destination for redirect after login
  */
 const PrivateRoute = ({ children }) => {
-  const { isAuthenticated } = useUser();
+  const { isAuthenticated, t } = useUser();
   const location = useLocation();
   const toastShown = useRef(false);
 
   useEffect(() => {
     if (!isAuthenticated && !toastShown.current) {
       toastShown.current = true;
-      toast.error('Please sign in to continue', {
+      toast.error(t('pleaseSignIn'), {
         duration: 3000,
         position: 'top-center',
         style: {
@@ -27,11 +27,11 @@ const PrivateRoute = ({ children }) => {
         },
       });
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, t]);
 
   // If not authenticated, redirect to login with return URL
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
   }
 
   // If authenticated, render the protected component

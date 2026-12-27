@@ -172,7 +172,7 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50 flex flex-col justify-center pt-28 pb-12 px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         {/* Back Button */}
         <div className="mb-6">
@@ -407,6 +407,7 @@ const Signup = () => {
                       <option value="truck">{language === 'hi' ? 'ट्रक' : 'Truck'}</option>
                       <option value="container">{language === 'hi' ? 'कंटेनर' : 'Container'}</option>
                       <option value="trailer">{language === 'hi' ? 'ट्रेलर' : 'Trailer'}</option>
+                      <option value="tempo">{language === 'hi' ? 'टेम्पो' : 'Tempo'}</option>
                     </select>
                   </div>
                   {errors.vehicleType && (
@@ -500,6 +501,7 @@ const Signup = () => {
                     type="button"
                     className="absolute inset-y-0 right-0 pr-3 flex items-center"
                     onClick={() => setShowPassword(!showPassword)}
+                  aria-label={language === 'hi' ? 'पासवर्ड दिखाएं या छिपाएं' : 'Show or hide password'}
                   >
                     {showPassword ? (
                       <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />
@@ -538,6 +540,7 @@ const Signup = () => {
                     type="button"
                     className="absolute inset-y-0 right-0 pr-3 flex items-center"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={language === 'hi' ? 'पासवर्ड दिखाएं या छिपाएं' : 'Show or hide password'}
                   >
                     {showConfirmPassword ? (
                       <EyeOff className="h-5 w-5 text-gray-400 hover:text-gray-600" />

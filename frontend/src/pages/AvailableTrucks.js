@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { useSearchParams } from "react-router-dom";
 import {
@@ -10,9 +10,10 @@ import {
   Filter,
   Search,
   Shield,
-  DollarSign,
+  IndianRupee,
 } from "lucide-react";
 import { useUser } from '../context/UserContext';
+import { cityOptions, formatDate, formatNumber, placeLabel, vehicleLabel } from '../utils/format';
 import { trucksAPI } from '../utils/api';
 import toast from 'react-hot-toast';
 import BookingModal from '../components/BookingModal';
@@ -21,12 +22,12 @@ import ContactButtons from '../components/ContactButtons';
 const AvailableTrucks = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedType, setSelectedType] = useState("all");
-  const [selectedLocation, setSelectedLocation] = useState("all");
-  const [sortBy, setSortBy] = useState("price-low");
+  const [selectedType, setSelectedType] = useState(searchParams.get('type') || "all");
+  const [selectedLocation, setSelectedLocation] = useState(searchParams.get('location') || "all");
+  const [sortBy, setSortBy] = useState(searchParams.get('sort') || "price-low");
   const [trucks, setTrucks] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { t, user, userType, isAuthenticated } = useUser();
+  const { t, language, user, userType, isAuthenticated } = useUser();
   const [bookingItem, setBookingItem] = useState(null);
   const [showBookingModal, setShowBookingModal] = useState(false);
 
@@ -36,12 +37,7 @@ const AvailableTrucks = () => {
   const searchDate = searchParams.get("date") || "";
   const searchCargoType = searchParams.get("cargoType") || "";
 
-  // Fetch trucks from API
-  useEffect(() => {
-    fetchTrucks();
-  }, []);
-
-  const fetchTrucks = async () => {
+  const fetchTrucks = useCallback(async () => {
     try {
       setLoading(true);
       const response = await trucksAPI.getAll();
@@ -50,11 +46,15 @@ const AvailableTrucks = () => {
       }
     } catch (error) {
       console.error('Failed to fetch trucks:', error);
-      toast.error('Failed to load trucks. Please try again.');
+      toast.error(t('loadTrucksFailed'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
+
+  useEffect(() => {
+    fetchTrucks();
+  }, [fetchTrucks]);
 
   // Ids match the vehicle types that the Post Truck form saves
   const truckTypes = [
@@ -68,23 +68,20 @@ const AvailableTrucks = () => {
     { id: "refrigerated", name: t('refrigerated') },
   ];
   const locations = [
-    { id: "all", name: t('allLocations') },
-    { id: "mumbai", name: t('mumbai') },
-    { id: "delhi", name: t('delhi') },
-    { id: "chennai", name: t('chennai') },
-    { id: "bangalore", name: t('bangalore') },
-    { id: "hyderabad", name: t('hyderabad') },
+    { id: 'all', name: t('allLocations') },
+    ...cityOptions(trucks.map((listing) => listing.currentLocation?.city), selectedLocation)
+      .map(({ id, name }) => ({ id, name: t(id) === id ? name : t(id) }))
   ];
   const sortOptions = [
     {
       id: "price-low",
       name: t('priceLowToHigh'),
-      icon: <DollarSign className="w-4 h-4" />,
+      icon: <IndianRupee className="w-4 h-4" />,
     },
     {
       id: "price-high",
       name: t('priceHighToLow'),
-      icon: <DollarSign className="w-4 h-4" />,
+      icon: <IndianRupee className="w-4 h-4" />,
     },
     {
       id: "date-earliest",
@@ -122,6 +119,7 @@ const AvailableTrucks = () => {
       driverName.includes(searchTermLower) ||
       companyName.includes(searchTermLower) ||
       vehicleType.includes(searchTermLower) ||
+      vehicleLabel(t, truck.vehicleType).toLowerCase().includes(searchTermLower) ||
       vehicleModel.includes(searchTermLower) ||
       vehicleNumber.includes(searchTermLower) ||
       currentCity.includes(searchTermLower) ||
@@ -151,8 +149,8 @@ const AvailableTrucks = () => {
       destinationCity.includes(toLocation.toLowerCase()) ||
       destinationState.includes(toLocation.toLowerCase());
     
-    const matchesDate = !searchDate || 
-      new Date(truck.availableFrom).toISOString().split('T')[0] === searchDate;
+    // A truck is free on the chosen day if it became available on or before it
+    const matchesDate = !searchDate || truck.availableFrom <= searchDate;
 
     return (
       matchesSearch &&
@@ -361,9 +359,9 @@ const AvailableTrucks = () => {
       <section className="py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Results Count */}
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex flex-wrap gap-2 justify-between items-center mb-8">
             <h2 className="text-2xl font-semibold text-gray-900">
-              {sortedTrucks.length} {t('trucksAvailable')}
+              {sortedTrucks.length} {t(sortedTrucks.length === 1 ? 'truckAvailable' : 'trucksAvailable')}
             </h2>
             <div className="text-gray-600">
               {t('showingResults')
@@ -384,8 +382,8 @@ const AvailableTrucks = () => {
                   key={truck._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden"
+                  transition={{ duration: 0.6, delay: Math.min(index, 8) * 0.05 }}
+                  className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden break-words"
                 >
                   {/* Truck Image */}
                   <div className="relative h-48 bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center">
@@ -402,7 +400,7 @@ const AvailableTrucks = () => {
                     {/* Driver and Company */}
                     <div className="mb-4">
                       <h3 className="text-xl font-semibold text-gray-900 mb-1">
-                        {truck.driverContact?.name || truck.postedBy?.name || 'Driver'}
+                        {truck.driverContact?.name || truck.postedBy?.name }
                       </h3>
                       <p className="text-gray-600">{truck.postedBy?.companyName || truck.vehicleModel}</p>
                     </div>
@@ -410,31 +408,29 @@ const AvailableTrucks = () => {
                     <div className="mb-4 p-3 bg-gray-50 rounded-lg border-l-4 border-primary-green">
                       <div className="flex items-center justify-between mb-3">
                         <span className="text-sm font-medium text-gray-700">
-                          Route
+                          {t('route')}
                         </span>
                         <span className="text-xs text-gray-500">
-                          Available: {new Date(truck.availableFrom).toLocaleDateString()}
+                          {t('availableFrom')}: {formatDate(truck.availableFrom, language)}
                         </span>
                       </div>
                       <div className="space-y-2">
                         <div>
-                          <div className="text-xs text-gray-500 mb-1">Current Location</div>
+                          <div className="text-xs text-gray-500 mb-1">{t('currentLocation')}</div>
                           <div className="flex items-center gap-2 text-gray-900">
                             <MapPin className="w-4 h-4 text-primary-green" />
                             <span className="font-medium">
-                              {truck.currentLocation?.city || 'N/A'}
-                              {truck.currentLocation?.state && truck.currentLocation?.state !== 'Unknown' ? `, ${truck.currentLocation.state}` : ''}
+                              {placeLabel(truck.currentLocation)}
                             </span>
                           </div>
                         </div>
                         {truck.destinationLocation?.city && (
                           <div>
-                            <div className="text-xs text-gray-500 mb-1">Destination</div>
+                            <div className="text-xs text-gray-500 mb-1">{t('destination')}</div>
                             <div className="flex items-center gap-2 text-gray-900">
                               <MapPin className="w-4 h-4 text-primary-orange" />
                               <span className="font-medium">
-                                {truck.destinationLocation.city}
-                                {truck.destinationLocation.state ? `, ${truck.destinationLocation.state}` : ''}
+                                {placeLabel(truck.destinationLocation)}
                               </span>
                             </div>
                           </div>
@@ -445,12 +441,12 @@ const AvailableTrucks = () => {
                     <div className="space-y-2 mb-4">
                       <div className="flex items-center gap-2 text-gray-600">
                         <Truck className="w-4 h-4" />
-                        <span className="capitalize">{truck.vehicleType?.replace(/-/g, ' ')}</span>
+                        <span>{vehicleLabel(t, truck.vehicleType)}</span>
                       </div>
                       <div className="flex items-center gap-2 text-gray-600">
                         <Package className="w-4 h-4" />
                         <span>
-                          {truck.capacity?.weight ? `${truck.capacity.weight} kg` : 'N/A'}
+                          {truck.capacity?.weight ? `${formatNumber(truck.capacity.weight)} ${t('kg')}` : t('notAvailable')}
                         </span>
                       </div>
                       {truck.dimensions?.length && (
@@ -459,12 +455,17 @@ const AvailableTrucks = () => {
                         </div>
                       )}
                     </div>
+                    {truck.notes && (
+                      <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded mb-4 whitespace-pre-line">
+                        <strong>{t('note')}:</strong> {truck.notes}
+                      </div>
+                    )}
                     {/* Price */}
                     <div className="mb-4 text-right">
                       <div className="text-2xl font-bold text-primary-green">
-                        ₹{Math.round(truck.pricePerKm)}/km
+                        ₹{truck.pricePerKm}{t('perKm')}
                       </div>
-                      <div className="text-xs text-gray-500">Per kilometer</div>
+                      <div className="text-xs text-gray-500">{t('perKilometer')}</div>
                     </div>
                     {/* Action Buttons */}
                     {isAuthenticated && userType === 'businessman' && truck.postedBy?._id !== user?._id && (truck.status || 'available') === 'available' ? (
@@ -477,7 +478,7 @@ const AvailableTrucks = () => {
                           className="w-full bg-primary-green text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center justify-center gap-2 font-semibold"
                         >
                           <Truck className="w-5 h-5" />
-                          Book This Truck
+                          {t('bookThisTruck')}
                         </button>
                         <ContactButtons phone={truck.driverContact?.phone || truck.postedBy?.phone} email={truck.postedBy?.email} secondary />
                       </div>
@@ -487,13 +488,13 @@ const AvailableTrucks = () => {
                     {/* Additional Info */}
                     <div className="mt-3 text-center">
                       <p className="text-xs text-gray-500">
-                        Vehicle: {truck.vehicleNumber}
+                        {t('vehicleNumber')}: {truck.vehicleNumber}
                       </p>
                       {truck.status && (
                         <span className={`inline-block mt-1 px-2 py-1 text-xs rounded ${
                           truck.status === 'available' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
                         }`}>
-                          {truck.status}
+                          {t(`status_${truck.status}`)}
                         </span>
                       )}
                     </div>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
 import { 
@@ -10,10 +10,11 @@ import {
   Search,
   Shield,
   ArrowUpDown,
-  DollarSign,
+  IndianRupee,
   Navigation
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
+import { CARGO_TYPES, cityOptions, formatDate, formatNumber, placeLabel } from '../utils/format';
 import { goodsAPI } from '../utils/api';
 import toast from 'react-hot-toast';
 import BookingModal from '../components/BookingModal';
@@ -22,12 +23,12 @@ import ContactButtons from '../components/ContactButtons';
 const AvailableGoods = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCargoType, setSelectedCargoType] = useState('all');
-  const [selectedLocation, setSelectedLocation] = useState('all');
-  const [sortBy, setSortBy] = useState('date-earliest');
+  const [selectedCargoType, setSelectedCargoType] = useState(searchParams.get('cargoType') || 'all');
+  const [selectedLocation, setSelectedLocation] = useState(searchParams.get('location') || 'all');
+  const [sortBy, setSortBy] = useState(searchParams.get('sort') || 'date-earliest');
   const [goods, setGoods] = useState([]);
   const [loading, setLoading] = useState(true);
-  const { t, user, userType, isAuthenticated } = useUser();
+  const { t, language, user, userType, isAuthenticated } = useUser();
   const [bookingItem, setBookingItem] = useState(null);
   const [showBookingModal, setShowBookingModal] = useState(false);
 
@@ -36,12 +37,7 @@ const AvailableGoods = () => {
   const toLocation = searchParams.get('to') || '';
   const searchDate = searchParams.get('date') || '';
 
-  // Fetch goods from API
-  useEffect(() => {
-    fetchGoods();
-  }, []);
-
-  const fetchGoods = async () => {
+  const fetchGoods = useCallback(async () => {
     try {
       setLoading(true);
       const response = await goodsAPI.getAll();
@@ -50,34 +46,26 @@ const AvailableGoods = () => {
       }
     } catch (error) {
       console.error('Failed to fetch goods:', error);
-      toast.error('Failed to load goods. Please try again.');
+      toast.error(t('loadGoodsFailed'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
+
+  useEffect(() => {
+    fetchGoods();
+  }, [fetchGoods]);
 
   // Ids match the cargo types that the Post Goods form saves
   const cargoTypes = [
     { id: 'all', name: t('allTypes') },
-    { id: 'electronics', name: t('electronics') },
-    { id: 'householdGoods', name: t('householdGoods') },
-    { id: 'industrialEquipment', name: t('industrialEquipment') },
-    { id: 'fmcgGoods', name: t('fmcgGoods') },
-    { id: 'constructionMaterial', name: t('constructionMaterials') },
-    { id: 'automobileParts', name: t('automobileParts') },
-    { id: 'textiles', name: t('textiles') },
-    { id: 'agriculturalProduce', name: t('agriculturalProducts') },
-    { id: 'chemicals', name: t('chemicals') },
-    { id: 'other', name: t('other') }
+    ...CARGO_TYPES.map((type) => ({ id: type, name: t(type) }))
   ];
 
   const locations = [
     { id: 'all', name: t('allLocations') },
-    { id: 'mumbai', name: t('mumbai') },
-    { id: 'delhi', name: t('delhi') },
-    { id: 'bangalore', name: t('bangalore') },
-    { id: 'chennai', name: t('chennai') },
-    { id: 'kolkata', name: t('kolkata') }
+    ...cityOptions(goods.map((listing) => listing.pickupLocation?.city), selectedLocation)
+      .map(({ id, name }) => ({ id, name: t(id) === id ? name : t(id) }))
   ];
 
   const sortOptions = [
@@ -85,7 +73,7 @@ const AvailableGoods = () => {
     { id: 'date-latest', name: t('dateLatestFirst'), icon: <Calendar className="w-4 h-4" /> },
     { id: 'weight-low', name: t('weightLowToHigh'), icon: <Scale className="w-4 h-4" /> },
     { id: 'weight-high', name: t('weightHighToLow'), icon: <Scale className="w-4 h-4" /> },
-    { id: 'price-high', name: t('priceHighToLow'), icon: <DollarSign className="w-4 h-4" /> }
+    { id: 'price-high', name: t('priceHighToLow'), icon: <IndianRupee className="w-4 h-4" /> }
   ];
 
   // Filtering logic
@@ -103,6 +91,7 @@ const AvailableGoods = () => {
       businessName.includes(searchTermLower) ||
       contactName.includes(searchTermLower) ||
       cargoType.includes(searchTermLower) ||
+      t(item.cargoType).toLowerCase().includes(searchTermLower) ||
       pickupCity.includes(searchTermLower) ||
       pickupState.includes(searchTermLower) ||
       deliveryCity.includes(searchTermLower) ||
@@ -124,7 +113,7 @@ const AvailableGoods = () => {
       deliveryState.includes(toLocation.toLowerCase());
       
     const matchesDate = !searchDate || 
-      new Date(item.pickupDate).toISOString().split('T')[0] === searchDate;
+      item.pickupDate === searchDate;
     
     return matchesSearch && matchesCargoType && matchesLocation && matchesFrom && matchesTo && matchesDate;
   });
@@ -315,7 +304,7 @@ const AvailableGoods = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           {/* Results Count */}
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex flex-wrap gap-2 justify-between items-center mb-8">
             <h2 className="text-2xl font-semibold text-gray-900">
               {sortedGoods.length} {t('goodsAvailable')}
             </h2>
@@ -339,8 +328,8 @@ const AvailableGoods = () => {
                   key={item._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                  className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden"
+                  transition={{ duration: 0.6, delay: Math.min(index, 8) * 0.05 }}
+                  className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden break-words"
                 >
                   {/* Goods Image */}
                   <div className="relative h-48 bg-gradient-to-br from-primary-green to-green-700 flex items-center justify-center">
@@ -358,7 +347,7 @@ const AvailableGoods = () => {
                     {/* Contact Person Name */}
                     <div className="mb-4">
                       <h3 className="text-xl font-semibold text-gray-900 mb-1">
-                        {item.contactPerson?.name || item.postedBy?.name || 'Contact Person'}
+                        {item.contactPerson?.name || item.postedBy?.name}
                       </h3>
                       {item.postedBy?.companyName && (
                         <p className="text-gray-600 text-sm">{item.postedBy.companyName}</p>
@@ -370,7 +359,7 @@ const AvailableGoods = () => {
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-medium text-gray-700">{t('route')}</span>
                         <span className="text-xs text-gray-500">
-                          {t('pickup')}: {new Date(item.pickupDate).toLocaleDateString()}
+                          {t('pickup')}: {formatDate(item.pickupDate, language)}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-gray-900 text-sm">
@@ -381,37 +370,41 @@ const AvailableGoods = () => {
                       </div>
                     </div>
 
+                    {item.description && (
+                      <p className="mb-4 text-sm text-gray-600 whitespace-pre-line">{item.description}</p>
+                    )}
+
                     {/* Cargo Specifications */}
                     <div className="space-y-2 mb-4">
                       <div className="flex items-center gap-2 text-gray-600">
                         <Package className="w-4 h-4" />
-                        <span className="capitalize">{item.cargoType?.replace(/([A-Z])/g, ' $1').trim()}</span>
+                        <span>{t(item.cargoType)}</span>
                       </div>
                       <div className="flex items-center gap-2 text-gray-600">
                         <Scale className="w-4 h-4" />
-                        <span>{item.weight ? `${item.weight} kg` : 'N/A'}</span>
+                        <span>{item.weight ? `${formatNumber(item.weight)} ${t('kg')}` : t('notAvailable')}</span>
                       </div>
                       {item.quantity && item.quantity > 1 && (
                         <div className="flex items-center gap-2 text-gray-600 text-sm">
-                          <span>📦 Quantity: {item.quantity}</span>
+                          <span>📦 {t('quantity')}: {item.quantity}</span>
                         </div>
                       )}
                       {(item.requiresRefrigeration || item.fragile || item.requiresInsurance) && (
                         <div className="flex flex-wrap gap-1 mt-2">
                           {item.requiresRefrigeration && (
-                            <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">❄️ Refrigerated</span>
+                            <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">❄️ {t('refrigerationNeeded')}</span>
                           )}
                           {item.fragile && (
-                            <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">⚠️ Fragile</span>
+                            <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">⚠️ {t('fragile')}</span>
                           )}
                           {item.requiresInsurance && (
-                            <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🛡️ Insured</span>
+                            <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">🛡️ {t('insuranceNeeded')}</span>
                           )}
                         </div>
                       )}
                       {item.notes && (
-                        <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded mt-2">
-                          <strong>Note:</strong> {item.notes}
+                        <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded mt-2 whitespace-pre-line">
+                          <strong>{t('note')}:</strong> {item.notes}
                         </div>
                       )}
                     </div>
@@ -419,7 +412,7 @@ const AvailableGoods = () => {
                     {/* Delivery Date */}
                     {item.deliveryDate && (
                       <div className="mb-3 text-sm text-gray-600 bg-blue-50 p-2 rounded">
-                        <strong>Delivery by:</strong> {new Date(item.deliveryDate).toLocaleDateString()}
+                        <strong>{t('deliverBy')}:</strong> {formatDate(item.deliveryDate, language)}
                       </div>
                     )}
 
@@ -434,14 +427,14 @@ const AvailableGoods = () => {
                             item.status === 'delivered' ? 'bg-gray-100 text-gray-800' :
                             'bg-gray-100 text-gray-600'
                           }`}>
-                            {item.status || 'Posted'}
+                            {t(`status_${item.status || 'posted'}`)}
                           </span>
                         </div>
                       </div>
                       {item.estimatedPrice && (
                         <div className="text-right">
                           <div className="text-2xl font-bold text-primary-green">
-                            ₹{item.estimatedPrice.toLocaleString()}
+                            ₹{formatNumber(item.estimatedPrice)}
                           </div>
                           <div className="text-xs text-gray-500">{t('transportFee')}</div>
                         </div>
@@ -459,7 +452,7 @@ const AvailableGoods = () => {
                           className="w-full bg-primary-green text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center justify-center gap-2 font-semibold"
                         >
                           <Package className="w-5 h-5" />
-                          Book This Goods
+                          {t('bookThisGoods')}
                         </button>
                         <ContactButtons phone={item.contactPerson?.phone || item.postedBy?.phone} email={item.postedBy?.email} secondary />
                       </div>
@@ -471,10 +464,10 @@ const AvailableGoods = () => {
                     <div className="mt-3">
                       <button 
                         onClick={() => {
-                          const pickup = `${item.pickupLocation?.city}, ${item.pickupLocation?.state}`;
-                          const delivery = `${item.deliveryLocation?.city}, ${item.deliveryLocation?.state}`;
+                          const pickup = placeLabel(item.pickupLocation);
+                          const delivery = placeLabel(item.deliveryLocation);
                           const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(pickup)}&destination=${encodeURIComponent(delivery)}&travelmode=driving`;
-                          window.open(googleMapsUrl, '_blank');
+                          window.open(googleMapsUrl, '_blank', 'noopener');
                         }}
                         className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center gap-2"
                       >

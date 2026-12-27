@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUser } from '../context/UserContext';
@@ -24,6 +24,7 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const profileRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, userType, user, logout, toggleLanguage, language, t } = useUser();
@@ -35,6 +36,29 @@ const Navbar = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Close the menus after moving to another page
+  useEffect(() => {
+    setIsOpen(false);
+    setIsProfileOpen(false);
+  }, [location.pathname]);
+
+  // Close the account menu on a click outside it or on Escape
+  useEffect(() => {
+    if (!isProfileOpen) return undefined;
+    const handleClick = (e) => {
+      if (!profileRef.current?.contains(e.target)) setIsProfileOpen(false);
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setIsProfileOpen(false);
+    };
+    document.addEventListener('mousedown', handleClick);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [isProfileOpen]);
 
   // Navigation items - Role-based navigation
   const getNavItems = () => {
@@ -56,8 +80,8 @@ const Navbar = () => {
         { name: t('home'), path: '/', icon: <Home className="w-4 h-4" /> },
         { name: t('goods'), path: '/goods', icon: <ShoppingBag className="w-4 h-4" /> },
         { name: t('postTruck'), path: '/post-truck', icon: <Upload className="w-4 h-4" /> },
-        { name: 'Bookings', path: '/bookings', icon: <Calendar className="w-4 h-4" /> },
-        { name: 'My Listings', path: '/my-listings', icon: <List className="w-4 h-4" /> },
+        { name: t('bookings'), path: '/bookings', icon: <Calendar className="w-4 h-4" /> },
+        { name: t('myListings'), path: '/my-listings', icon: <List className="w-4 h-4" /> },
         { name: t('contact'), path: '/contact', icon: <Phone className="w-4 h-4" /> },
       ];
     } else {
@@ -66,8 +90,8 @@ const Navbar = () => {
         { name: t('home'), path: '/', icon: <Home className="w-4 h-4" /> },
         { name: t('trucks'), path: '/trucks', icon: <Truck className="w-4 h-4" /> },
         { name: t('postGoods'), path: '/post-goods', icon: <Upload className="w-4 h-4" /> },
-        { name: 'Bookings', path: '/bookings', icon: <Calendar className="w-4 h-4" /> },
-        { name: 'My Listings', path: '/my-listings', icon: <List className="w-4 h-4" /> },
+        { name: t('bookings'), path: '/bookings', icon: <Calendar className="w-4 h-4" /> },
+        { name: t('myListings'), path: '/my-listings', icon: <List className="w-4 h-4" /> },
         { name: t('contact'), path: '/contact', icon: <Phone className="w-4 h-4" /> },
       ];
     }
@@ -96,12 +120,12 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo and Brand - Modern Professional */}
-          <Link to="/" className="flex items-center space-x-3 group">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary-green to-primary-green-light rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-300 group-hover:scale-105">
-              <Truck className="w-7 h-7 text-white" />
+          <Link to="/" className="flex items-center space-x-2 sm:space-x-3 group">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0 bg-gradient-to-br from-primary-green to-primary-green-light rounded-xl flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-300 group-hover:scale-105">
+              <Truck className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
             </div>
             <div className="flex flex-col">
-              <span className="text-2xl font-bold text-neutral-text font-display tracking-tight">
+              <span className="text-xl sm:text-2xl font-bold text-neutral-text font-display tracking-tight">
                 TranspoLink
               </span>
               <span className="text-sm text-accent-amber font-semibold -mt-1">
@@ -153,27 +177,29 @@ const Navbar = () => {
           </div>
 
           {/* Language Toggle & Profile - Modern design */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center flex-shrink-0 space-x-1 sm:space-x-2">
             {/* Language Toggle with Globe Icon */}
             <button
               onClick={toggleLanguage}
               className={
-                `flex items-center space-x-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 transform hover:scale-105
+                `flex items-center space-x-1.5 px-2 sm:px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 transform hover:scale-105
                 ${language === 'en' 
                   ? 'bg-accent-amber/10 text-accent-amber-dark hover:bg-accent-amber/20'
                   : 'bg-primary-green/10 text-primary-green hover:bg-primary-green/20'
                 }`
               }
-              aria-label="Toggle language"
+              aria-label={t('changeLanguage')}
             >
               <Globe className="w-4 h-4" />
               <span className="hidden sm:inline">{language === 'en' ? 'हिंदी' : 'English'}</span>
             </button>
             {/* Profile Dropdown - Modern */}
-            <div className="relative">
+            <div className="relative" ref={profileRef}>
               <button
                 onClick={handleProfileClick}
-                className="flex items-center space-x-2 px-3 py-2 rounded-lg hover:bg-neutral-bg-dark transition-all duration-200 group"
+                aria-label={t('accountMenu')}
+                aria-expanded={isProfileOpen}
+                className="flex items-center space-x-1 sm:space-x-2 px-1 sm:px-3 py-2 rounded-lg hover:bg-neutral-bg-dark transition-all duration-200 group"
               >
                 <div className="w-9 h-9 bg-gradient-to-br from-primary-green to-primary-green-light rounded-full flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-200">
                   <User className="w-5 h-5 text-white" />
@@ -214,7 +240,7 @@ const Navbar = () => {
                                 {user?.name || 'User'}
                               </p>
                               <p className="text-xs text-neutral-text-light">
-                                {userType === 'truck_driver' ? 'Truck Driver' : 'Business Owner'}
+                                {userType === 'truck_driver' ? t('truckDriver') : t('businessOwner')}
                               </p>
                             </div>
                           </div>
@@ -242,7 +268,7 @@ const Navbar = () => {
                           className="w-full text-left px-4 py-2.5 text-sm text-neutral-text hover:bg-red-50 hover:text-red-600 flex items-center space-x-3 transition-all duration-150 font-medium"
                         >
                           <LogOut className="w-4 h-4" />
-                          <span>Sign Out</span>
+                          <span>{t('signOut')}</span>
                         </button>
                       </>
                     ) : (
@@ -277,6 +303,8 @@ const Navbar = () => {
             {/* Hamburger Menu - Modern */}
             <button
               onClick={() => setIsOpen(!isOpen)}
+              aria-label={t(isOpen ? 'closeMenu' : 'openMenu')}
+              aria-expanded={isOpen}
               className="xl:hidden p-2 rounded-lg hover:bg-neutral-bg-dark transition-colors duration-200"
             >
               {isOpen ? (

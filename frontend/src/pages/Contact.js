@@ -49,13 +49,6 @@ const Contact = () => {
     setIsLoading(true);
     setError('');
 
-    // Check if EmailJS is available
-    if (!emailjs) {
-      setError('EmailJS is not loaded. Please refresh the page and try again.');
-      setIsLoading(false);
-      return;
-    }
-
     try {
       // EmailJS template parameters
       const templateParams = {
@@ -87,32 +80,7 @@ const Contact = () => {
       }
     } catch (err) {
       console.error('Email sending failed:', err);
-      console.error('Error details:', {
-        message: err.message,
-        stack: err.stack,
-        response: err.response,
-        error: err
-      });
-      
-      // Better error message handling
-      let errorMessage = 'Failed to send message. ';
-      if (err.message) {
-        errorMessage += err.message;
-      } else if (err.text) {
-        errorMessage += err.text;
-      } else if (err.status) {
-        errorMessage += `Status: ${err.status}`;
-      } else {
-        errorMessage += 'Unknown error occurred.';
-      }
-      
-      // Add helpful guidance for template ID errors
-      if (err.message && err.message.includes('template')) {
-        errorMessage += '\n\nTo fix this: Go to https://dashboard.emailjs.com/admin/templates and create a template, then update the template ID in the code.';
-      }
-      
-      errorMessage += ' Please try again or contact us directly.';
-      setError(errorMessage);
+      setError(t('messageFailed'));
     } finally {
       setIsLoading(false);
     }
@@ -255,7 +223,7 @@ const Contact = () => {
       </section>
 
       {/* Contact Form & Location */}
-      <section className="py-20 bg-gray-50">
+      <section className="py-20 bg-gray-50 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
             {/* Contact Form */}
@@ -267,7 +235,7 @@ const Contact = () => {
             >
               <div className="card">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">
-                  Send us a Message
+                  {t('sendUsMessage')}
                 </h2>
 
                 {isSubmitted ? (
@@ -278,38 +246,38 @@ const Contact = () => {
                   >
                     <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                      Message Sent Successfully!
+                  {t('messageSent')}
                     </h3>
                     <p className="text-gray-600 mb-4">
-                      Thank you for contacting us. We'll get back to you within 24 hours.
+                  {t('messageSentDescription')}
                     </p>
                     <button
                       onClick={() => setIsSubmitted(false)}
                       className="btn-primary"
                     >
-                      Send Another Message
+                  {t('sendAnother')}
                     </button>
                   </motion.div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+                  <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="name">
-                          Full Name *
+                  {t('fullName')} *
                         </label>
                         <input
                           type="text"
                           id="name"
                           value={formData.name}
                           onChange={(e) => handleInputChange('name', e.target.value)}
-                          placeholder="Your full name"
+                          placeholder={t('yourFullName')}
                           className="input-field"
                           required
                         />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="email">
-                          Email Address *
+                  {t('emailAddress')} *
                         </label>
                         <input
                           type="email"
@@ -326,20 +294,20 @@ const Contact = () => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="phone">
-                          Phone Number
+                  {t('phoneNumber')}
                         </label>
                         <input
                           type="tel"
                           id="phone"
                           value={formData.phone}
                           onChange={(e) => handleInputChange('phone', e.target.value)}
-                          placeholder="+91 91234 567800"
+                          placeholder="+91 98765 43210"
                           className="input-field"
                         />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="subject">
-                          Subject *
+                  {t('subject')} *
                         </label>
                         <select
                           id="subject"
@@ -348,26 +316,26 @@ const Contact = () => {
                           className="input-field"
                           required
                         >
-                          <option value="">Select a subject</option>
-                          <option value="general">General Inquiry</option>
-                          <option value="support">Technical Support</option>
-                          <option value="billing">Billing Question</option>
-                          <option value="partnership">Partnership Opportunity</option>
-                          <option value="feedback">Feedback</option>
-                          <option value="other">Other</option>
+                          <option value="">{t('selectSubject')}</option>
+                          <option value="general">{t('subjectGeneral')}</option>
+                          <option value="support">{t('subjectSupport')}</option>
+                          <option value="billing">{t('subjectBilling')}</option>
+                          <option value="partnership">{t('subjectPartnership')}</option>
+                          <option value="feedback">{t('subjectFeedback')}</option>
+                          <option value="other">{t('other')}</option>
                         </select>
                       </div>
                     </div>
 
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2" htmlFor="message">
-                        Message *
+                  {t('message')} *
                       </label>
                       <textarea
                         id="message"
                         value={formData.message}
                         onChange={(e) => handleInputChange('message', e.target.value)}
-                        placeholder="Tell us how we can help you..."
+                        placeholder={t('messagePlaceholder')}
                         rows={6}
                         className="input-field"
                         required
@@ -382,12 +350,12 @@ const Contact = () => {
                       {isLoading ? (
                         <>
                           <Loader className="w-4 h-4 animate-spin" />
-                          <span>Sending...</span>
+                          <span>{t('sending')}</span>
                         </>
                       ) : (
                         <>
                           <Send className="w-4 h-4" />
-                          <span>Send Message</span>
+                          <span>{t('sendMessage')}</span>
                         </>
                       )}
                     </button>
@@ -414,7 +382,7 @@ const Contact = () => {
             >
               <div className="card">
                 <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                  Our Office Location
+                  {t('officeLocation')}
                 </h3>
                 <div className="rounded-lg overflow-hidden h-64 shadow-lg">
                   <iframe
@@ -429,7 +397,7 @@ const Contact = () => {
                   ></iframe>
                 </div>
                 <p className="text-sm text-gray-500 mt-2">
-                  Hostel A, Thapar University, 147004
+                  {t('officeAddress')}
                 </p>
               </div>
             </motion.div>
@@ -448,10 +416,10 @@ const Contact = () => {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Frequently Asked Questions
+                  {t('faqTitle')}
             </h2>
             <p className="text-xl text-gray-600">
-              Find quick answers to common questions about our services.
+                  {t('faqDescription')}
             </p>
           </motion.div>
 

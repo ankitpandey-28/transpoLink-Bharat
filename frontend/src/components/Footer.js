@@ -42,22 +42,22 @@ const Footer = () => {
             <h3 className="text-lg font-semibold">{t('quickLinks')}</h3>
             <ul className="space-y-2">
               <li>
-                <Link to="/" onClick={() => window.scrollTo(0, 0)} className="text-gray-300 hover:text-primary-orange transition-colors duration-200 text-sm">
+                <Link to="/" className="text-gray-300 hover:text-primary-orange transition-colors duration-200 text-sm">
                   {t('home')}
                 </Link>
               </li>
               <li>
-                <Link to="/trucks" onClick={() => window.scrollTo(0, 0)} className="text-gray-300 hover:text-primary-orange transition-colors duration-200 text-sm">
+                <Link to="/trucks" className="text-gray-300 hover:text-primary-orange transition-colors duration-200 text-sm">
                   {t('availableTrucks')}
                 </Link>
               </li>
               <li>
-                <Link to="/goods" onClick={() => window.scrollTo(0, 0)} className="text-gray-300 hover:text-primary-orange transition-colors duration-200 text-sm">
+                <Link to="/goods" className="text-gray-300 hover:text-primary-orange transition-colors duration-200 text-sm">
                   {t('availableGoods')}
                 </Link>
               </li>
               <li>
-                <Link to="/contact" onClick={() => window.scrollTo(0, 0)} className="text-gray-300 hover:text-primary-orange transition-colors duration-200 text-sm">
+                <Link to="/contact" className="text-gray-300 hover:text-primary-orange transition-colors duration-200 text-sm">
                   {t('contact')}
                 </Link>
               </li>
@@ -73,7 +73,6 @@ const Footer = () => {
               <li className="text-gray-300 text-sm">{t('refrigeratedTransport')}</li>
               <li className="text-gray-300 text-sm">{t('heavyEquipment')}</li>
               <li className="text-gray-300 text-sm">{t('crossCountryShipping')}</li>
-              <li className="text-gray-300 text-sm">{t('realtimeTracking')}</li>
             </ul>
           </div>
 
@@ -112,7 +111,7 @@ const Footer = () => {
               <div className="flex items-center space-x-3">
                 <MessageCircle className="w-4 h-4 text-primary-orange flex-shrink-0" />
                 <a href="https://wa.me/919931082500?text=Hello%20TranspoLink%2C%20I%20would%20like%20to%20inquire%20about%20your%20services" target="_blank" rel="noopener noreferrer" className="text-gray-300 text-sm hover:text-primary-orange transition-colors duration-200 cursor-pointer font-medium hover:underline">
-                  WhatsApp Us
+                  {t('whatsappUs')}
                 </a>
               </div>
             </div>

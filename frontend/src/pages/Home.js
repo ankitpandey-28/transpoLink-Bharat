@@ -70,7 +70,8 @@ const Home = () => {
   const getCitySuggestions = (query) => {
     const q = query.trim().toLowerCase();
     if (q.length < 2) return [];
-    return indianCities.filter(c => c.toLowerCase().includes(q)).slice(0, 8);
+    if (indianCities.some(c => c.toLowerCase() === q)) return []; // already complete
+    return [...new Set(indianCities)].filter(c => c.toLowerCase().includes(q)).slice(0, 8);
   };
 
   const handleSearchChange = (field, value) => {
@@ -132,9 +133,9 @@ const Home = () => {
 
   const getSearchButtonText = () => {
     if (isAuthenticated && userType === 'truck_driver') {
-      return language === 'en' ? 'Find Goods' : 'वस्तुओं का खोजें';
+      return language === 'en' ? 'Find Goods' : 'सामान खोजें';
     } else {
-      return language === 'en' ? 'Find Trucks' : 'ट्रकों का खोजें';
+      return language === 'en' ? 'Find Trucks' : 'ट्रक खोजें';
     }
   };
 
@@ -148,9 +149,9 @@ const Home = () => {
 
   const getDestinationPlaceholder = () => {
     if (isAuthenticated && userType === 'truck_driver') {
-      return language === 'en' ? 'Enter delivery city' : 'विधान का शहर दर्ज करें';
+      return language === 'en' ? 'Enter delivery city' : 'डिलीवरी का शहर दर्ज करें';
     } else {
-      return language === 'en' ? 'Enter delivery city' : 'विधान का शहर दर्ज करें';
+      return language === 'en' ? 'Enter delivery city' : 'डिलीवरी का शहर दर्ज करें';
     }
   };
 
@@ -159,8 +160,8 @@ const Home = () => {
       return [
         {
           icon: <Navigation className="w-12 h-12" />,
-          title: language === 'en' ? 'Find goods on route' : 'अपने दिशा में वस्तुओं का देखें',
-          description: language === 'en' ? 'See which businesses need goods' : 'देखें कि कौन से व्यापारी वस्तुओं की जरूरत है'
+          title: language === 'en' ? 'Find goods on route' : 'अपनी दिशा का सामान देखें',
+          description: language === 'en' ? 'See which businesses have goods to send' : 'देखें कि किन व्यापारियों को सामान भेजना है'
         },
         {
           icon: <Shield className="w-12 h-12" />,
@@ -170,15 +171,15 @@ const Home = () => {
         {
           icon: <Search className="w-12 h-12" />,
           title: language === 'en' ? 'Search, book & earn' : 'खोजें, बुक करें और कमाएं',
-          description: language === 'en' ? 'Find available goods in minutes' : 'मिनटों में उपलब्ध वस्तुओं का खोजें'
+          description: language === 'en' ? 'Find available goods in minutes' : 'मिनटों में उपलब्ध सामान खोजें'
         }
       ];
     } else {
       return [
         {
           icon: <Navigation className="w-12 h-12" />,
-          title: language === 'en' ? 'Find trucks going your way' : 'अपने दिशा में ट्रकों का देखें',
-          description: language === 'en' ? 'See which trucks traveling' : 'देखें कि कौन से ट्रक यात्रा कर रहे हैं'
+          title: language === 'en' ? 'Find trucks going your way' : 'अपनी दिशा में जाने वाले ट्रक देखें',
+          description: language === 'en' ? 'See which trucks are travelling' : 'देखें कि कौन से ट्रक यात्रा कर रहे हैं'
         },
         {
           icon: <Shield className="w-12 h-12" />,
@@ -188,7 +189,7 @@ const Home = () => {
         {
           icon: <Search className="w-12 h-12" />,
           title: language === 'en' ? 'Search, book & ship' : 'खोजें, बुक करें और भेजें',
-          description: language === 'en' ? 'Find available trucks in minutes' : 'मिनटों में उपलब्ध ट्रकों का खोजें'
+          description: language === 'en' ? 'Find available trucks in minutes' : 'मिनटों में उपलब्ध ट्रक खोजें'
         }
       ];
     }
@@ -233,7 +234,7 @@ const Home = () => {
               transition={{ duration: 0.8 }}
               className="text-center text-white mb-16"
             >
-              <h1 className="text-5xl md:text-7xl font-bold mb-6">
+              <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-6">
                 {getHeroTitle()}
               </h1>
               <p className="text-xl text-gray-200 max-w-3xl mx-auto leading-relaxed">
@@ -248,7 +249,7 @@ const Home = () => {
               transition={{ duration: 0.8, delay: 0.2 }}
               className="max-w-5xl mx-auto"
             >
-              <form onSubmit={handleSearch} className="bg-white rounded-2xl shadow-2xl p-8">
+              <form onSubmit={handleSearch} className="bg-white rounded-2xl shadow-2xl p-5 sm:p-8">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
                   {/* From */}
                   <div className="space-y-2">
@@ -284,7 +285,7 @@ const Home = () => {
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
                       <MapPin className="w-4 h-4 mr-2 text-primary-green" />
-                      {language === 'en' ? 'Drop Location' : 'विधान का स्थान'}
+                      {language === 'en' ? 'Drop Location' : 'डिलीवरी का स्थान'}
                     </label>
                     <div className="relative">
                       <input
@@ -314,7 +315,7 @@ const Home = () => {
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
                       <Calendar className="w-4 h-4 mr-2 text-primary-green" />
-                      {isAuthenticated && userType === 'truck_driver' ? (language === 'en' ? 'Pickup Date' : 'उठाने का तारीख') : (language === 'en' ? 'Loading Date' : 'तारीख लोडिंग हो रही है')}
+                      {isAuthenticated && userType === 'truck_driver' ? (language === 'en' ? 'Pickup Date' : 'पिकअप की तारीख') : (language === 'en' ? 'Loading Date' : 'लोडिंग की तारीख')}
                     </label>
                     <input
                       type="date"
@@ -398,7 +399,7 @@ const Home = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
               viewport={{ once: true }}
-              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green cursor-pointer transform hover:-translate-y-2"
+              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green transform hover:-translate-y-2"
             >
               <div className="flex items-start space-x-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-primary-green to-primary-green-light rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
@@ -421,7 +422,7 @@ const Home = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               viewport={{ once: true }}
-              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green cursor-pointer transform hover:-translate-y-2"
+              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green transform hover:-translate-y-2"
             >
               <div className="flex items-start space-x-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-primary-green to-primary-green-light rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
@@ -444,7 +445,7 @@ const Home = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
               viewport={{ once: true }}
-              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green cursor-pointer transform hover:-translate-y-2"
+              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green transform hover:-translate-y-2"
             >
               <div className="flex items-start space-x-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-primary-green to-primary-green-light rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
@@ -467,7 +468,7 @@ const Home = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.4 }}
               viewport={{ once: true }}
-              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green cursor-pointer transform hover:-translate-y-2"
+              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green transform hover:-translate-y-2"
             >
               <div className="flex items-start space-x-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-primary-green to-primary-green-light rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
@@ -490,7 +491,7 @@ const Home = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.5 }}
               viewport={{ once: true }}
-              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green cursor-pointer transform hover:-translate-y-2"
+              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green transform hover:-translate-y-2"
             >
               <div className="flex items-start space-x-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-primary-green to-primary-green-light rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
@@ -513,7 +514,7 @@ const Home = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.6 }}
               viewport={{ once: true }}
-              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green cursor-pointer transform hover:-translate-y-2"
+              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green transform hover:-translate-y-2"
             >
               <div className="flex items-start space-x-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-primary-green to-primary-green-light rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
@@ -536,7 +537,7 @@ const Home = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.7 }}
               viewport={{ once: true }}
-              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green cursor-pointer transform hover:-translate-y-2"
+              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green transform hover:-translate-y-2"
             >
               <div className="flex items-start space-x-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-primary-green to-primary-green-light rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
@@ -559,7 +560,7 @@ const Home = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.8 }}
               viewport={{ once: true }}
-              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green cursor-pointer transform hover:-translate-y-2"
+              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green transform hover:-translate-y-2"
             >
               <div className="flex items-start space-x-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-primary-green to-primary-green-light rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">
@@ -582,7 +583,7 @@ const Home = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.9 }}
               viewport={{ once: true }}
-              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green cursor-pointer transform hover:-translate-y-2"
+              className="group bg-white rounded-xl p-6 shadow-soft hover:shadow-soft-lg transition-all duration-300 border border-neutral-border hover:border-primary-green transform hover:-translate-y-2"
             >
               <div className="flex items-start space-x-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-primary-green to-primary-green-light rounded-lg flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300">

@@ -6,6 +6,7 @@ import { UserProvider } from './context/UserContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import PrivateRoute from './components/PrivateRoute';
+import ScrollToTop from './components/ScrollToTop';
 import Home from './pages/Home';
 import AvailableTrucks from './pages/AvailableTrucks';
 import AvailableGoods from './pages/AvailableGoods';
@@ -17,6 +18,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import MyListings from './pages/MyListings';
 import Bookings from './pages/Bookings';
+import NotFound from './pages/NotFound';
 // LiveTracking removed as per requirement
 // import LiveTracking from './pages/LiveTracking';
 
@@ -25,6 +27,7 @@ function App() {
     <UserProvider>
       <Router>
         <div className="App">
+          <ScrollToTop />
           <Navbar />
           <Toaster />
           <AnimatePresence mode="wait">
@@ -58,6 +61,7 @@ function App() {
               } />
               {/* Live Tracking route removed as per requirement */}
               {/* <Route path="/tracking" element={<LiveTracking />} /> */}
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </AnimatePresence>
           <Footer />

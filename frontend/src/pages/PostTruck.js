@@ -5,7 +5,7 @@ import {
   MapPin, 
   Phone, 
   Calendar, 
-  DollarSign, 
+  IndianRupee, 
   FileText, 
   User, 
   AlertCircle,
@@ -13,8 +13,25 @@ import {
   Upload
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
+import { TRUCK_OPTIONS, parseLocation, today } from '../utils/format';
 import { trucksAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
+
+const EMPTY_FORM = {
+  truckTitle: '',
+  truckType: '',
+  capacity: '',
+  fromLocation: '',
+  toLocation: '',
+  route: '',
+  availableFrom: '',
+  pricePerKm: '',
+  contactNumber: '',
+  alternateContact: '',
+  truckRegistration: '',
+  driverName: '',
+  additionalDetails: ''
+};
 
 /**
  * PostTruck Component
@@ -22,41 +39,15 @@ import toast from 'react-hot-toast';
  * Includes full language support (English/Hindi) via the global translation system
  */
 const PostTruck = () => {
-  const { t } = useUser();
+  const { t, language } = useUser();
 
   // Form state management
-  const [formData, setFormData] = useState({
-    truckTitle: '',
-    truckType: '',
-    capacity: '',
-    fromLocation: '',
-    toLocation: '',
-    route: '',
-    availableFrom: '',
-    pricePerKm: '',
-    contactNumber: '',
-    alternateContact: '',
-    truckRegistration: '',
-    driverName: '',
-    additionalDetails: ''
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  // Indian truck type options
-  const truckTypes = [
-    { value: 'tata-ace', label: 'Tata Ace / Chota Hathi (750 kg - 1 ton)' },
-    { value: 'pickup', label: 'Pickup / Chhota Truck (1-2 ton)' },
-    { value: 'mini-truck', label: 'Mini Truck (2-3 ton)' },
-    { value: 'truck', label: 'Truck / LCV (3-7 ton)' },
-    { value: 'container', label: 'Container / Closed Body (7-10 ton)' },
-    { value: 'trailer', label: 'Trailer / Heavy Vehicle (10-20 ton)' },
-    { value: 'multi-axle', label: 'Multi-Axle / ODC (20+ ton)' },
-    { value: 'tanker', label: 'Tanker (Liquid Transport)' },
-    { value: 'refrigerated', label: 'Refrigerated / Cold Storage' },
-    { value: 'tempo', label: 'Tempo / Auto Rickshaw (Small loads)' }
-  ];
+  const truckTypes = TRUCK_OPTIONS.map((option) => ({ value: option.value, label: option[language] }));
 
   // Handle input changes
   const handleInputChange = (field, value) => {
@@ -66,69 +57,33 @@ const PostTruck = () => {
     }));
   };
 
-  // Helper function to parse location string
-  const parseLocation = (locationString) => {
-    if (!locationString || locationString.trim() === '') {
-      return null;
-    }
-    const parts = locationString.split(',').map(s => s.trim());
-    return {
-      address: locationString,
-      city: parts[0] || 'Unknown',
-      state: parts[1] || 'India',
-      pincode: parts[2] || '000000'
-    };
-  };
-
   // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
-      // Map truck type to backend enum (mini-truck, pickup, truck, container, trailer, tempo)
-      const truckTypeMap = {
-        'tata-ace': 'mini-truck',
-        'pickup': 'pickup',
-        'mini-truck': 'mini-truck',
-        'truck': 'truck',
-        'container': 'container',
-        'trailer': 'trailer',
-        'multi-axle': 'trailer',
-        'tanker': 'trailer',
-        'refrigerated': 'container',
-        'tempo': 'tempo'
-      };
+      const option = TRUCK_OPTIONS.find(({ value }) => value === formData.truckType);
 
-      // Validate required fields
-      if (!formData.truckRegistration) {
-        toast.error('Truck registration number is required');
-        setIsSubmitting(false);
-        return;
-      }
-      if (!formData.fromLocation) {
-        toast.error('From location is required');
-        setIsSubmitting(false);
-        return;
-      }
-      if (!formData.availableFrom) {
-        toast.error('Available from date is required');
-        setIsSubmitting(false);
-        return;
-      }
+      // The listing has no separate fields for these, so keep them in its notes
+      const notes = [
+        option[language],
+        formData.route && `${t('route')}: ${formData.route}`,
+        formData.additionalDetails
+      ].filter(Boolean).join('\n');
 
       // Prepare data for backend matching Truck model schema
       const truckData = {
-        vehicleType: truckTypeMap[formData.truckType] || 'truck',
+        vehicleType: option.vehicleType,
         vehicleNumber: formData.truckRegistration.toUpperCase().trim(),
-        vehicleModel: formData.truckTitle || 'Standard Truck',
+        vehicleModel: formData.truckTitle,
         capacity: {
           weight: parseFloat(formData.capacity) // Already in kg
         },
         currentLocation: parseLocation(formData.fromLocation),
-        destinationLocation: formData.toLocation ? parseLocation(formData.toLocation) : undefined,
+        destinationLocation: parseLocation(formData.toLocation),
         availableFrom: formData.availableFrom,
-        pricePerKm: parseInt(formData.pricePerKm) || 0,
+        pricePerKm: parseInt(formData.pricePerKm, 10),
         features: {
           refrigerated: formData.truckType === 'refrigerated',
           covered: formData.truckType === 'container' || formData.truckType === 'truck'
@@ -138,7 +93,7 @@ const PostTruck = () => {
           phone: formData.contactNumber,
           alternatePhone: formData.alternateContact
         },
-        notes: formData.additionalDetails
+        notes
       };
 
       // Call backend API
@@ -151,30 +106,13 @@ const PostTruck = () => {
           position: 'top-center',
         });
 
-        // Reset form after 2 seconds
-        setTimeout(() => {
-          setSubmitSuccess(false);
-          setFormData({
-            truckTitle: '',
-            truckType: '',
-            capacity: '',
-            fromLocation: '',
-            toLocation: '',
-            route: '',
-            availableFrom: '',
-            pricePerKm: '',
-            contactNumber: '',
-            alternateContact: '',
-            truckRegistration: '',
-            driverName: '',
-            additionalDetails: ''
-          });
-        }, 2000);
+        setFormData(EMPTY_FORM);
+        setTimeout(() => setSubmitSuccess(false), 5000);
       }
     } catch (error) {
       console.error('Failed to post truck:', error);
       
-      const errorMessage = getErrorMessage(error, 'Failed to post truck. Please try again.');
+      const errorMessage = getErrorMessage(error, t('postTruckFailed'));
       
       toast.error(errorMessage, {
         duration: 5000,
@@ -212,7 +150,7 @@ const PostTruck = () => {
       </section>
 
       {/* Main Form Section */}
-      <section className="py-12">
+      <section className="py-12 overflow-x-clip">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Form */}
@@ -237,6 +175,7 @@ const PostTruck = () => {
                     <input
                       type="text"
                       value={formData.truckTitle}
+                      maxLength={200}
                       onChange={(e) => handleInputChange('truckTitle', e.target.value)}
                       placeholder={t('truckTitlePlaceholder')}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-green focus:border-transparent transition-all"
@@ -267,19 +206,19 @@ const PostTruck = () => {
                   {/* Capacity in KG */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Capacity (in kg) *
+                      {t('capacityInKg')} *
                     </label>
                     <input
                       type="number"
                       value={formData.capacity}
                       onChange={(e) => handleInputChange('capacity', e.target.value)}
-                      placeholder="e.g., 5000 (for 5 ton truck)"
+                      placeholder={t('weightExample')}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-green focus:border-transparent transition-all"
                       required
                       min="100"
                       step="1"
                     />
-                    <p className="text-xs text-gray-500 mt-1">Enter capacity in kilograms (1 ton = 1000 kg)</p>
+                    <p className="text-xs text-gray-500 mt-1">{t('capacityHelp')}</p>
                   </div>
 
                   {/* From and To Locations */}
@@ -322,6 +261,7 @@ const PostTruck = () => {
                     <input
                       type="text"
                       value={formData.route}
+                      maxLength={100}
                       onChange={(e) => handleInputChange('route', e.target.value)}
                       placeholder={t('routePlaceholder')}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-green focus:border-transparent transition-all"
@@ -332,22 +272,23 @@ const PostTruck = () => {
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       <Calendar className="w-4 h-4 inline mr-1" />
-                      Available From *
+                      {t('availableFrom')} *
                     </label>
                     <input
                       type="date"
                       value={formData.availableFrom}
+                      min={today()}
                       onChange={(e) => handleInputChange('availableFrom', e.target.value)}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-green focus:border-transparent transition-all"
                       required
                     />
-                    <p className="text-xs text-gray-500 mt-1">Select the date from which your truck is available</p>
+                    <p className="text-xs text-gray-500 mt-1">{t('availableFromHelp')}</p>
                   </div>
 
                   {/* Price per KM */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      <DollarSign className="w-4 h-4 inline mr-1" />
+                      <IndianRupee className="w-4 h-4 inline mr-1" />
                       {t('pricePerKm')} *
                     </label>
                     <input
@@ -357,10 +298,10 @@ const PostTruck = () => {
                       placeholder={t('pricePerKmPlaceholder')}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-green focus:border-transparent transition-all"
                       required
-                      min="0"
+                      min="1"
                       step="1"
                     />
-                    <p className="text-xs text-gray-500 mt-1">Enter price in whole rupees (e.g., 20, 25, 30)</p>
+                    <p className="text-xs text-gray-500 mt-1">{t('priceHelp')}</p>
                   </div>
 
                   {/* Contact Numbers */}
@@ -402,6 +343,7 @@ const PostTruck = () => {
                     <input
                       type="text"
                       value={formData.truckRegistration}
+                      maxLength={20}
                       onChange={(e) => handleInputChange('truckRegistration', e.target.value)}
                       placeholder={t('truckRegistrationPlaceholder')}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-green focus:border-transparent transition-all"
@@ -432,6 +374,7 @@ const PostTruck = () => {
                     </label>
                     <textarea
                       value={formData.additionalDetails}
+                      maxLength={300}
                       onChange={(e) => handleInputChange('additionalDetails', e.target.value)}
                       placeholder={t('additionalDetailsPlaceholder')}
                       rows={4}
