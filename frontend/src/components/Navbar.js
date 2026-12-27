@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUser } from '../context/UserContext';
+import usePendingRequests from '../utils/usePendingRequests';
+import CountBadge from './CountBadge';
 import { 
   Truck, 
   Menu, 
@@ -24,6 +26,7 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const pendingRequests = usePendingRequests();
   const profileRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -80,7 +83,7 @@ const Navbar = () => {
         { name: t('home'), path: '/', icon: <Home className="w-4 h-4" /> },
         { name: t('goods'), path: '/goods', icon: <ShoppingBag className="w-4 h-4" /> },
         { name: t('postTruck'), path: '/post-truck', icon: <Upload className="w-4 h-4" /> },
-        { name: t('bookings'), path: '/bookings', icon: <Calendar className="w-4 h-4" /> },
+        { name: t('bookings'), path: '/bookings', badge: pendingRequests, icon: <Calendar className="w-4 h-4" /> },
         { name: t('myListings'), path: '/my-listings', icon: <List className="w-4 h-4" /> },
         { name: t('contact'), path: '/contact', icon: <Phone className="w-4 h-4" /> },
       ];
@@ -90,7 +93,7 @@ const Navbar = () => {
         { name: t('home'), path: '/', icon: <Home className="w-4 h-4" /> },
         { name: t('trucks'), path: '/trucks', icon: <Truck className="w-4 h-4" /> },
         { name: t('postGoods'), path: '/post-goods', icon: <Upload className="w-4 h-4" /> },
-        { name: t('bookings'), path: '/bookings', icon: <Calendar className="w-4 h-4" /> },
+        { name: t('bookings'), path: '/bookings', badge: pendingRequests, icon: <Calendar className="w-4 h-4" /> },
         { name: t('myListings'), path: '/my-listings', icon: <List className="w-4 h-4" /> },
         { name: t('contact'), path: '/contact', icon: <Phone className="w-4 h-4" /> },
       ];
@@ -151,6 +154,7 @@ const Navbar = () => {
                 }>
                   {item.icon}
                   <span>{item.name}</span>
+                  <CountBadge count={item.badge} />
                 </div>
               </Link>
             ))}
@@ -172,6 +176,7 @@ const Navbar = () => {
               >
                 {item.icon}
                 <span className="hidden sm:inline">{item.name}</span>
+                <CountBadge count={item.badge} />
               </Link>
             ))}
           </div>
@@ -312,14 +317,17 @@ const Navbar = () => {
             {/* Hamburger Menu - Modern */}
             <button
               onClick={() => setIsOpen(!isOpen)}
-              aria-label={t(isOpen ? 'closeMenu' : 'openMenu')}
+              aria-label={isOpen || !pendingRequests ? t(isOpen ? 'closeMenu' : 'openMenu') : `${t('openMenu')}, ${t('requestsWaiting', { count: pendingRequests })}`}
               aria-expanded={isOpen}
-              className="xl:hidden p-2 rounded-lg hover:bg-neutral-bg-dark transition-colors duration-200"
+              className="relative xl:hidden p-2 rounded-lg hover:bg-neutral-bg-dark transition-colors duration-200"
             >
               {isOpen ? (
                 <X className="w-6 h-6 text-neutral-text" />
               ) : (
-                <Menu className="w-6 h-6 text-neutral-text" />
+                <>
+                  <Menu className="w-6 h-6 text-neutral-text" />
+                  <CountBadge count={pendingRequests} className="absolute -top-1 -right-1" />
+                </>
               )}
             </button>
           </div>
@@ -352,6 +360,7 @@ const Navbar = () => {
                 >
                   {item.icon}
                   <span>{item.name}</span>
+                  <CountBadge count={item.badge} />
                 </Link>
               ))}
             </div>

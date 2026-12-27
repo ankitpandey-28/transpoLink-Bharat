@@ -18,17 +18,21 @@ import {
 import { useUser } from '../context/UserContext';
 import { formatDate, formatDateTime, formatNumber, placeLabel, vehicleLabel } from '../utils/format';
 import { bookingsAPI, getErrorMessage } from '../utils/api';
+import { bookingsChanged } from '../utils/usePendingRequests';
+import CountBadge from '../components/CountBadge';
 import toast from 'react-hot-toast';
 
 const Bookings = () => {
   const { user, userType, language, t } = useUser();
-  const [activeTab, setActiveTab] = useState('current');
+  // Chosen after the first load, so that requests that need an answer come first
+  const [activeTab, setActiveTab] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const isReceivedByMe = (booking) => booking.requestedTo?._id === user?._id;
   const receivedBookings = bookings.filter(isReceivedByMe);
   const sentBookings = bookings.filter(booking => !isReceivedByMe(booking));
+  const waiting = receivedBookings.filter(booking => booking.status === 'pending').length;
   const currentBookings = bookings.filter(booking => booking.status === 'accepted');
 
   const fetchBookings = useCallback(async () => {
@@ -36,14 +40,19 @@ const Bookings = () => {
       // /bookings/received only lists pending requests, so accepted ones would
       // disappear for the person who accepted them. Load everything and split it.
       const response = await bookingsAPI.getAll();
-      setBookings(response.data || []);
+      const list = response.data || [];
+      setBookings(list);
+      const needsAnswer = list.some(booking => booking.requestedTo?._id === user?._id && booking.status === 'pending');
+      setActiveTab(tab => tab || (needsAnswer ? 'received' : 'current'));
+      bookingsChanged();
     } catch (error) {
       console.error('Failed to fetch bookings:', error);
       toast.error(t('loadBookingsFailed'));
+      setActiveTab(tab => tab || 'current');
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [t, user?._id]);
 
   useEffect(() => {
     fetchBookings();
@@ -359,6 +368,7 @@ const Bookings = () => {
             <div className="flex items-center gap-2">
               <AlertCircle className="w-5 h-5" />
               <span>{t('received')} ({receivedBookings.length})</span>
+              <CountBadge count={waiting} />
             </div>
           </button>
           <button

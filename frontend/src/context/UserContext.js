@@ -552,6 +552,7 @@ export const UserProvider = ({ children }) => {
 
       // Editing listings and the profile page
       'status_paused': 'Paused',
+      requestsWaiting: '{count} waiting for your answer',
       draftRestored: 'We kept what you typed last time.',
       startAgain: 'Start again',
       pause: 'Pause',
@@ -1075,6 +1076,7 @@ export const UserProvider = ({ children }) => {
 
       // Editing listings and the profile page
       'status_paused': 'रोका गया',
+      requestsWaiting: '{count} आपके जवाब की प्रतीक्षा में',
       draftRestored: 'आपने पिछली बार जो भरा था, वह हमने सहेज कर रखा है।',
       startAgain: 'फिर से शुरू करें',
       pause: 'रोकें',
