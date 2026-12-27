@@ -1,0 +1,27 @@
+// Indian cities suggested while typing a place
+export const CITIES = [
+  'Abohar', 'Agra', 'Ahmedabad', 'Alappuzha', 'Amritsar', 'Anand', 'Anuppur', 'Asansol', 'Aurangabad',
+  'Baharampur', 'Baksa', 'Bangalore', 'Bardhaman', 'Barnala', 'Barpeta', 'Batala', 'Bathinda', 'Belgaum',
+  'Bellary', 'Betul', 'Bharuch', 'Bhavnagar', 'Bhopal', 'Bhubaneswar', 'Bhuj', 'Bijapur',
+  'Bokaro Steel City', 'Bongaigaon', 'Brahmapur', 'Burhanpur', 'Chandigarh', 'Chennai', 'Chhatarpur',
+  'Chhindwara', 'Chirang', 'Coimbatore', 'Cuttack', 'Dahod', 'Damoh', 'Darjeeling', 'Darrang', 'Davangere',
+  'Delhi', 'Deoghar', 'Dewas', 'Dhanbad', 'Dhemaji', 'Dhubri', 'Dibrugarh', 'Dima Hasao', 'Dindigul',
+  'Dindori', 'Dumka', 'Durgapur', 'Erode', 'Faridabad', 'Faridkot', 'Fatehgarh Sahib', 'Firozpur',
+  'Gandhidham', 'Gandhinagar', 'Ghaziabad', 'Giridih', 'Goalpara', 'Gobindgarh', 'Godhra', 'Golaghat',
+  'Gulbarga', 'Gurdaspur', 'Guwahati', 'Gwalior', 'Harda', 'Hazaribagh', 'Hoshangabad', 'Hoshiarpur',
+  'Howrah', 'Hubli-Dharwad', 'Hyderabad', 'Indore', 'Jabalpur', 'Jaipur', 'Jalandhar', 'Jamnagar',
+  'Jamshedpur', 'Jodhpur', 'Jorhat', 'Junagadh', 'Kalyan-Dombivali', 'Kanchipuram', 'Kannur', 'Kanpur',
+  'Kapurthala', 'Karbi Anglong', 'Karur', 'Khandwa', 'Khanna', 'Kharagpur', 'Kharar', 'Kochi', 'Kokrajhar',
+  'Kolkata', 'Kollam', 'Kota', 'Kottayam', 'Kozhikode', 'Kumbakonam', 'Lakhimpur', 'Lucknow', 'Ludhiana',
+  'Madurai', 'Malappuram', 'Malda', 'Malerkotla', 'Mangalore', 'Mansa', 'Meerut', 'Mehsana', 'Moga',
+  'Mohali', 'Morbi', 'Mumbai', 'Murwara', 'Mysore', 'Nabha', 'Nagaon', 'Nagercoil', 'Nagpur', 'Nashik',
+  'Navi Mumbai', 'Navsari', 'Nawanshahr', 'Palakkad', 'Palanpur', 'Panna', 'Pathankot', 'Patiala', 'Patna',
+  'Phagwara', 'Pimpri-Chinchwad', 'Porbandar', 'Pune', 'Puri', 'Raipur', 'Raisen', 'Rajkot', 'Rajpura',
+  'Ranchi', 'Ranipet', 'Ratlam', 'Rewa', 'Rourkela', 'Rupnagar', 'Sagar', 'Salem', 'Samana', 'Sambalpur',
+  'Sangrur', 'Satna', 'Sehore', 'Shahdol', 'Shimoga', 'Sidhi', 'Silchar', 'Siliguri', 'Singrauli',
+  'Sirhind', 'Sivakasi', 'Sivasagar', 'Solapur', 'Sonitpur', 'Srinagar', 'Sunam', 'Surat', 'Surendranagar',
+  'Tarn Taran', 'Tezpur', 'Thane', 'Thanjavur', 'Thiruvananthapuram', 'Thoothukkudi', 'Thrissur',
+  'Tikamgarh', 'Tinsukia', 'Tiruchirappalli', 'Tirunelveli', 'Tiruppur', 'Tumkur', 'Udalguri',
+  'Udhagamandalam', 'Ujjain', 'Vadodara', 'Varanasi', 'Vasai-Virar', 'Vellore', 'Veraval', 'Vidisha',
+  'Vijayawada', 'Visakhapatnam', 'Zirakpur'
+];

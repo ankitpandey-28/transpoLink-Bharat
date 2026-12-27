@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { removeDrafts } from '../utils/drafts';
 
 const UserContext = createContext();
 
@@ -37,6 +38,8 @@ export const UserProvider = ({ children }) => {
 
   const logout = () => {
     setUser(null);
+    // Unfinished forms contain contact details, so do not leave them on a shared device
+    removeDrafts();
     localStorage.removeItem('transpolink_user');
     localStorage.removeItem('token');
   };
@@ -549,6 +552,8 @@ export const UserProvider = ({ children }) => {
 
       // Editing listings and the profile page
       'status_paused': 'Paused',
+      draftRestored: 'We kept what you typed last time.',
+      startAgain: 'Start again',
       pause: 'Pause',
       resume: 'Show again',
       listingPaused: 'Listing paused. Others cannot see it now.',
@@ -1070,6 +1075,8 @@ export const UserProvider = ({ children }) => {
 
       // Editing listings and the profile page
       'status_paused': 'रोका गया',
+      draftRestored: 'आपने पिछली बार जो भरा था, वह हमने सहेज कर रखा है।',
+      startAgain: 'फिर से शुरू करें',
       pause: 'रोकें',
       resume: 'फिर से दिखाएं',
       listingPaused: 'लिस्टिंग रोक दी गई। अब यह दूसरों को नहीं दिखेगी।',

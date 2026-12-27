@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
+import CityList from '../components/CityList';
 import FormField from '../components/FormField';
 import { useUser } from '../context/UserContext';
 import { goodsAPI, trucksAPI, getErrorMessage } from '../utils/api';
@@ -143,6 +144,7 @@ const EditListing = ({ kind }) => {
 
         {form && (
           <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-lg p-5 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CityList />
             {isTruck ? (
               <>
                 {field('vehicleModel', 'truckTitle', { required, maxLength: 200, className: wide })}
@@ -152,8 +154,8 @@ const EditListing = ({ kind }) => {
                 {field('vehicleNumber', 'truckRegistration', { required, maxLength: 20 })}
                 {field('capacity', 'capacityInKg', { type: 'number', required, min: 1, step: 'any' })}
                 {field('pricePerKm', 'pricePerKm', { type: 'number', required, min: 1, step: 'any' })}
-                {field('from', 'fromLocation', { required, help: t('cityHelp') })}
-                {field('to', 'toLocation', { help: t('cityHelp') })}
+                {field('from', 'fromLocation', { required, list: 'cities', help: t('cityHelp') })}
+                {field('to', 'toLocation', { list: 'cities', help: t('cityHelp') })}
                 {field('availableFrom', 'availableFrom', { type: 'date', required, min: earliest(listing.availableFrom) })}
                 {field('refrigerated', 'refrigerationNeeded', { type: 'checkbox' })}
                 {field('contactName', 'driverName', { required, maxLength: 100, className: wide })}
@@ -165,8 +167,8 @@ const EditListing = ({ kind }) => {
                 {field('description', 'description', { required, rows: 4, maxLength: 500, className: wide })}
                 {field('cargoType', 'cargoType', { options: CARGO_TYPES.map((type) => ({ value: type, label: t(type) })) })}
                 {field('weight', 'weightInKg', { type: 'number', required, min: 1, step: 'any' })}
-                {field('from', 'pickupLocation', { required, help: t('cityHelp') })}
-                {field('to', 'deliveryLocation', { required, help: t('cityHelp') })}
+                {field('from', 'pickupLocation', { required, list: 'cities', help: t('cityHelp') })}
+                {field('to', 'deliveryLocation', { required, list: 'cities', help: t('cityHelp') })}
                 {field('pickupDate', 'pickupDate', { type: 'date', required, min: earliest(listing.pickupDate) })}
                 {field('deliveryDate', 'deliveryDate', { type: 'date', min: form.pickupDate })}
                 {field('estimatedPrice', 'budgetRange', { type: 'number', min: 1, step: 'any' })}

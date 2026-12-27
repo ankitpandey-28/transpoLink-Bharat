@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useUser } from '../context/UserContext';
+import { CITIES } from '../utils/cities';
 import { 
   Truck, 
   Package, 
@@ -23,55 +24,11 @@ const Home = () => {
     weight: ''
   });
   
-  // All India major cities list for autocomplete
-  const indianCities = [
-    // North India
-    'Delhi', 'Mumbai', 'Kolkata', 'Chennai', 'Bangalore', 'Hyderabad', 'Ahmedabad', 'Pune',
-    'Jaipur', 'Lucknow', 'Kanpur', 'Nagpur', 'Indore', 'Thane', 'Bhopal', 'Visakhapatnam',
-    'Pimpri-Chinchwad', 'Patna', 'Vadodara', 'Ghaziabad', 'Ludhiana', 'Agra', 'Nashik',
-    'Faridabad', 'Meerut', 'Rajkot', 'Kalyan-Dombivali', 'Vasai-Virar', 'Varanasi',
-    'Srinagar', 'Aurangabad', 'Navi Mumbai', 'Solapur', 'Surat', 'Jabalpur', 'Gwalior',
-    'Coimbatore', 'Vijayawada', 'Jodhpur', 'Madurai', 'Raipur', 'Kota', 'Guwahati',
-    'Chandigarh', 'Mangalore', 'Bhubaneswar', 'Amritsar', 'Jalandhar', 'Patiala',
-    'Bathinda', 'Mohali', 'Hoshiarpur', 'Firozpur', 'Faridkot', 'Moga', 'Sangrur',
-    'Barnala', 'Mansa', 'Kapurthala', 'Tarn Taran', 'Gurdaspur', 'Pathankot',
-    'Rupnagar', 'Fatehgarh Sahib', 'Nawanshahr', 'Khanna', 'Phagwara', 'Rajpura',
-    'Zirakpur', 'Batala', 'Abohar', 'Sunam', 'Gobindgarh', 'Malerkotla', 'Nabha',
-    'Samana', 'Sirhind', 'Kharar',
-    // South India
-    'Kochi', 'Thiruvananthapuram', 'Kozhikode', 'Kollam', 'Thrissur', 'Palakkad',
-    'Malappuram', 'Kannur', 'Kottayam', 'Alappuzha', 'Mysore', 'Hubli-Dharwad',
-    'Belgaum', 'Bellary', 'Tumkur', 'Davangere', 'Bijapur', 'Gulbarga', 'Shimoga',
-    'Tiruchirappalli', 'Salem', 'Erode', 'Tiruppur', 'Vellore', 'Thoothukkudi',
-    'Dindigul', 'Thanjavur', 'Ranipet', 'Sivakasi', 'Karur', 'Udhagamandalam',
-    'Kumbakonam', 'Nagercoil', 'Kanchipuram', 'Kumbakonam', 'Tirunelveli',
-    // East India
-    'Bhubaneswar', 'Cuttack', 'Rourkela', 'Brahmapur', 'Sambalpur', 'Puri',
-    'Jamshedpur', 'Dhanbad', 'Ranchi', 'Bokaro Steel City', 'Deoghar', 'Hazaribagh',
-    'Giridih', 'Dumka', 'Phagwara', 'Siliguri', 'Darjeeling', 'Asansol', 'Durgapur',
-    'Bardhaman', 'Malda', 'Baharampur', 'Howrah', 'Kolkata', 'Kharagpur',
-    // West India
-    'Ahmedabad', 'Surat', 'Vadodara', 'Rajkot', 'Bhavnagar', 'Jamnagar', 'Gandhinagar',
-    'Junagadh', 'Anand', 'Bharuch', 'Mehsana', 'Morbi', 'Surendranagar', 'Gandhidham',
-    'Veraval', 'Porbandar', 'Bhuj', 'Palanpur', 'Godhra', 'Dahod', 'Navsari',
-    // Central India
-    'Bhopal', 'Indore', 'Jabalpur', 'Gwalior', 'Ujjain', 'Sagar', 'Dewas', 'Satna',
-    'Ratlam', 'Rewa', 'Murwara', 'Singrauli', 'Burhanpur', 'Khandwa', 'Chhindwara',
-    'Sehore', 'Vidisha', 'Raisen', 'Hoshangabad', 'Harda', 'Betul', 'Chhatarpur',
-    'Tikamgarh', 'Damoh', 'Panna', 'Sidhi', 'Shahdol', 'Anuppur', 'Dindori',
-    // North East India
-    'Guwahati', 'Dibrugarh', 'Silchar', 'Jorhat', 'Tinsukia', 'Tezpur', 'Nagaon',
-    'Bongaigaon', 'Goalpara', 'Barpeta', 'Dhubri', 'Kokrajhar', 'Baksa', 'Chirang',
-    'Udalguri', 'Darrang', 'Sonitpur', 'Lakhimpur', 'Dhemaji', 'Tinsukia', 'Dibrugarh',
-    'Sivasagar', 'Jorhat', 'Golaghat', 'Karbi Anglong', 'Dima Hasao', 'Karbi Anglong',
-    'Dima Hasao', 'Karbi Anglong', 'Dima Hasao', 'Karbi Anglong', 'Dima Hasao'
-  ];
-
   const getCitySuggestions = (query) => {
     const q = query.trim().toLowerCase();
     if (q.length < 2) return [];
-    if (indianCities.some(c => c.toLowerCase() === q)) return []; // already complete
-    return [...new Set(indianCities)].filter(c => c.toLowerCase().includes(q)).slice(0, 8);
+    if (CITIES.some(c => c.toLowerCase() === q)) return []; // already complete
+    return CITIES.filter(c => c.toLowerCase().includes(q)).slice(0, 8);
   };
 
   const handleSearchChange = (field, value) => {

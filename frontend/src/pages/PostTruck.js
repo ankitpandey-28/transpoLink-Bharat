@@ -14,6 +14,9 @@ import {
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
 import { TRUCK_OPTIONS, parseLocation, today } from '../utils/format';
+import CityList from '../components/CityList';
+import DraftNotice from '../components/DraftNotice';
+import useDraft from '../utils/useDraft';
 import { trucksAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
 
@@ -39,10 +42,14 @@ const EMPTY_FORM = {
  * Includes full language support (English/Hindi) via the global translation system
  */
 const PostTruck = () => {
-  const { t, language } = useUser();
+  const { t, language, user } = useUser();
 
   // Form state management
-  const [formData, setFormData] = useState(EMPTY_FORM);
+  const { form: formData, setForm: setFormData, restored, clearDraft } = useDraft('truck', {
+    ...EMPTY_FORM,
+    driverName: user.name || '',
+    contactNumber: user.phone || ''
+  });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -106,7 +113,7 @@ const PostTruck = () => {
           position: 'top-center',
         });
 
-        setFormData(EMPTY_FORM);
+        clearDraft();
         setTimeout(() => setSubmitSuccess(false), 5000);
       }
     } catch (error) {
@@ -166,6 +173,9 @@ const PostTruck = () => {
                   {t('truckInformation')}
                 </h2>
 
+                {restored && <DraftNotice onClear={clearDraft} />}
+
+                <CityList />
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {/* Truck Title */}
                   <div>
@@ -231,6 +241,7 @@ const PostTruck = () => {
                       <input
                         type="text"
                         value={formData.fromLocation}
+                        list="cities"
                         onChange={(e) => handleInputChange('fromLocation', e.target.value)}
                         placeholder={t('fromLocationPlaceholder')}
                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-green focus:border-transparent transition-all"
@@ -245,6 +256,7 @@ const PostTruck = () => {
                       <input
                         type="text"
                         value={formData.toLocation}
+                        list="cities"
                         onChange={(e) => handleInputChange('toLocation', e.target.value)}
                         placeholder={t('toLocationPlaceholder')}
                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-green focus:border-transparent transition-all"

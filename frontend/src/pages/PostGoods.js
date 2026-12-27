@@ -13,39 +13,48 @@ import {
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
 import { CARGO_TYPES, TRUCK_OPTIONS, parseLocation, today } from '../utils/format';
+import CityList from '../components/CityList';
+import DraftNotice from '../components/DraftNotice';
+import useDraft from '../utils/useDraft';
 import { goodsAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
 
+const EMPTY_FORM = {
+  // Step 1: Basic Information
+  title: '',
+  description: '',
+  category: '',
+  weight: '',
+  dimensions: '',
+
+  // Step 2: Location & Timing
+  pickupLocation: '',
+  deliveryLocation: '',
+  pickupDate: '',
+  deliveryDate: '',
+  isUrgent: false,
+
+  // Step 3: Requirements & Budget
+  truckType: '',
+  specialRequirements: '',
+  budget: '',
+  paymentTerms: '',
+
+  // Step 4: Contact Information
+  contactName: '',
+  phone: '',
+  additionalNotes: ''
+};
+
 const PostGoods = () => {
-  const { t, language } = useUser();
+  const { t, language, user } = useUser();
   const formRef = useRef(null);
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    // Step 1: Basic Information
-    title: '',
-    description: '',
-    category: '',
-    weight: '',
-    dimensions: '',
-    
-    // Step 2: Location & Timing
-    pickupLocation: '',
-    deliveryLocation: '',
-    pickupDate: '',
-    deliveryDate: '',
-    isUrgent: false,
-    
-    // Step 3: Requirements & Budget
-    truckType: '',
-    specialRequirements: '',
-    budget: '',
-    paymentTerms: '',
-    
-    // Step 4: Contact Information
-    contactName: '',
-    phone: '',
-    additionalNotes: ''
+  const { form: formData, setForm: setFormData, restored, clearDraft } = useDraft('goods', {
+    ...EMPTY_FORM,
+    contactName: user.name || '',
+    phone: user.phone || ''
   });
 
   const categories = CARGO_TYPES.map((type) => ({ value: type, label: t(type) }));
@@ -136,26 +145,7 @@ const PostGoods = () => {
           position: 'top-center',
         });
 
-        // Reset form
-        setFormData({
-          title: '',
-          description: '',
-          category: '',
-          weight: '',
-          dimensions: '',
-          pickupLocation: '',
-          deliveryLocation: '',
-          pickupDate: '',
-          deliveryDate: '',
-          isUrgent: false,
-          truckType: '',
-          specialRequirements: '',
-          budget: '',
-          paymentTerms: '',
-          contactName: '',
-          phone: '',
-          additionalNotes: ''
-        });
+        clearDraft();
         setCurrentStep(1);
       }
     } catch (error) {
@@ -266,6 +256,7 @@ const PostGoods = () => {
           <input
             type="text"
             value={formData.pickupLocation}
+            list="cities"
             onChange={(e) => handleInputChange('pickupLocation', e.target.value)}
             placeholder={t('cityExample')}
             className="input-field"
@@ -281,6 +272,7 @@ const PostGoods = () => {
           <input
             type="text"
             value={formData.deliveryLocation}
+            list="cities"
             onChange={(e) => handleInputChange('deliveryLocation', e.target.value)}
             placeholder={t('cityExample')}
             className="input-field"
@@ -489,6 +481,8 @@ const PostGoods = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="card bg-white p-8 rounded-lg shadow"
           >
+            {restored && <DraftNotice onClear={() => { clearDraft(); setCurrentStep(1); }} />}
+
             {/* Progress Steps */}
             <div className="mb-8">
               <p className="lg:hidden mb-4 font-medium text-primary-green">
@@ -525,6 +519,7 @@ const PostGoods = () => {
               </div>
             </div>
 
+            <CityList />
             <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
               {renderCurrentStep()}
 
