@@ -30,11 +30,11 @@ const MyListings = () => {
 
       // Filter to show only current user's listings
       const userTrucks = (trucksResponse.data || []).filter(
-        truck => truck.postedBy?._id === user?.id || truck.postedBy?.email === user?.email
+        truck => truck.postedBy && truck.postedBy._id === user?._id
       );
       
       const userGoods = (goodsResponse.data || []).filter(
-        goods => goods.postedBy?._id === user?.id || goods.postedBy?.email === user?.email
+        goods => goods.postedBy && goods.postedBy._id === user?._id
       );
 
       setMyTrucks(userTrucks);
@@ -45,7 +45,7 @@ const MyListings = () => {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, user?.email]);
+  }, [user?._id]);
 
   useEffect(() => {
     fetchMyListings();

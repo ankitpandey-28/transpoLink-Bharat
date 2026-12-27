@@ -38,15 +38,17 @@ api.interceptors.response.use(
       // Server responded with error status
       const { status, data } = error.response;
 
-      if (status === 401) {
-        // Unauthorized - clear token and redirect to login
+      // Only an expired or invalid session signs the user out. A wrong password
+      // on the login form is also a 401, and the form shows that error itself.
+      const isLoginAttempt = error.config?.url?.includes('/auth/login');
+      if (status === 401 && !isLoginAttempt && localStorage.getItem('token')) {
         localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        window.location.href = '/auth';
+        localStorage.removeItem('transpolink_user');
+        window.location.href = '/login';
       }
 
       // Return error message from server
-      return Promise.reject(data.message || 'An error occurred');
+      return Promise.reject(data?.message || 'An error occurred');
     } else if (error.request) {
       // Request made but no response
       return Promise.reject('Network error. Please check your connection.');
@@ -56,6 +58,10 @@ api.interceptors.response.use(
     }
   }
 );
+
+// The interceptor above rejects with a plain message; other errors are Error objects
+export const getErrorMessage = (error, fallback) =>
+  (typeof error === 'string' ? error : error?.message) || fallback;
 
 // ============================================
 // Authentication API

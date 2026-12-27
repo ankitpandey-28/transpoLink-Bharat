@@ -30,7 +30,6 @@ const Contact = () => {
     try {
       // EmailJS API Key
       emailjs.init("2fMfEdV1W1q1ppGO-");
-      console.log("EmailJS initialized successfully with API key");
     } catch (error) {
       console.error("EmailJS initialization failed:", error);
     }
@@ -47,7 +46,6 @@ const Contact = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Form submitted with data:", formData);
     setIsLoading(true);
     setError('');
 
@@ -70,9 +68,6 @@ const Contact = () => {
         reply_to: formData.email
       };
 
-      console.log("Sending email with template params:", templateParams);
-      console.log("EmailJS object:", emailjs);
-
       // Send email using EmailJS
       const response = await emailjs.send(
         'service_q2z0fp6',
@@ -80,10 +75,7 @@ const Contact = () => {
         templateParams
       );
 
-      console.log("EmailJS response:", response);
-
       if (response.status === 200) {
-        console.log("Email sent successfully!");
         setIsSubmitted(true);
         setFormData({
           name: '',
@@ -277,8 +269,6 @@ const Contact = () => {
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">
                   Send us a Message
                 </h2>
-
-
 
                 {isSubmitted ? (
                   <motion.div

@@ -13,7 +13,7 @@ import {
   Upload
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
-import { trucksAPI } from '../utils/api';
+import { trucksAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
 
 /**
@@ -131,8 +131,7 @@ const PostTruck = () => {
         pricePerKm: parseInt(formData.pricePerKm) || 0,
         features: {
           refrigerated: formData.truckType === 'refrigerated',
-          covered: formData.truckType === 'container' || formData.truckType === 'truck',
-          gpsTracking: true // Default
+          covered: formData.truckType === 'container' || formData.truckType === 'truck'
         },
         driverContact: {
           name: formData.driverName,
@@ -141,8 +140,6 @@ const PostTruck = () => {
         },
         notes: formData.additionalDetails
       };
-
-      console.log('Sending truck data:', truckData); // Debug log
 
       // Call backend API
       const response = await trucksAPI.create(truckData);
@@ -177,15 +174,7 @@ const PostTruck = () => {
     } catch (error) {
       console.error('Failed to post truck:', error);
       
-      // Extract error message
-      let errorMessage = 'Failed to post truck. Please try again.';
-      if (typeof error === 'string') {
-        errorMessage = error;
-      } else if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
+      const errorMessage = getErrorMessage(error, 'Failed to post truck. Please try again.');
       
       toast.error(errorMessage, {
         duration: 5000,

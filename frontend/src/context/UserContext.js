@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 
 const UserContext = createContext();
 
@@ -10,55 +10,33 @@ export const useUser = () => {
   return context;
 };
 
-export const UserProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [language, setLanguage] = useState('en');
+// Read the saved session before the first render, so that refreshing a
+// protected page does not send a signed-in user to the login page
+const loadSavedUser = () => {
+  try {
+    const savedUser = JSON.parse(localStorage.getItem('transpolink_user'));
+    if (savedUser && localStorage.getItem('token')) return savedUser;
+  } catch {
+    // Damaged data: treat as signed out
+  }
+  localStorage.removeItem('transpolink_user');
+  return null;
+};
 
-  // Check for existing user data on app load
-  useEffect(() => {
-    const savedUser = localStorage.getItem('transpolink_user');
-    if (savedUser) {
-      const userData = JSON.parse(savedUser);
-      setUser(userData);
-      setIsAuthenticated(true);
-      
-      // Debug log to help identify user type issues
-      console.log('🔐 User logged in:', {
-        name: userData.name,
-        email: userData.email,
-        userType: userData.userType,
-        isAuthenticated: true
-      });
-      
-      // Alert if user type is not correct
-      if (userData.userType !== 'truck_driver' && userData.userType !== 'businessman') {
-        console.warn('⚠️ Invalid user type detected:', userData.userType);
-        console.warn('Valid types are: "truck_driver" or "businessman"');
-      }
-    }
-    const savedLang = localStorage.getItem('transpolink_lang');
-    if (savedLang === 'en' || savedLang === 'hi') {
-      setLanguage(savedLang);
-    }
-  }, []);
+export const UserProvider = ({ children }) => {
+  const [user, setUser] = useState(loadSavedUser);
+  const [language, setLanguage] = useState(() =>
+    localStorage.getItem('transpolink_lang') === 'hi' ? 'hi' : 'en'
+  );
+  const isAuthenticated = Boolean(user);
 
   const login = (userData) => {
     setUser(userData);
-    setIsAuthenticated(true);
     localStorage.setItem('transpolink_user', JSON.stringify(userData));
-    
-    // Debug log on login
-    console.log('✅ Login successful:', {
-      name: userData.name,
-      email: userData.email,
-      userType: userData.userType
-    });
   };
 
   const logout = () => {
     setUser(null);
-    setIsAuthenticated(false);
     localStorage.removeItem('transpolink_user');
     localStorage.removeItem('token');
   };
@@ -188,6 +166,11 @@ export const UserProvider = ({ children }) => {
       searchBusinessesContacts: 'Search businesses, contacts...',
       cargoType: 'Cargo Type',
       allTypes: 'All Types',
+      miniTruck: 'Mini Truck',
+      pickupTruck: 'Pickup',
+      truck: 'Truck',
+      trailer: 'Trailer',
+      tempo: 'Tempo',
       generalCargo: 'General Cargo',
       heavyMachinery: 'Heavy Machinery',
       furniture: 'Furniture',
@@ -525,6 +508,11 @@ export const UserProvider = ({ children }) => {
       searchBusinessesContacts: 'व्यवसायों, संपर्कों को खोजें...',
       cargoType: 'माल का प्रकार',
       allTypes: 'सभी प्रकार',
+      miniTruck: 'मिनी ट्रक',
+      pickupTruck: 'पिकअप',
+      truck: 'ट्रक',
+      trailer: 'ट्रेलर',
+      tempo: 'टेम्पो',
       generalCargo: 'सामान्य माल',
       heavyMachinery: 'भारी मशीनरी',
       furniture: 'फर्नीचर',

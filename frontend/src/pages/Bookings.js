@@ -15,16 +15,19 @@ import {
   Mail
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
-import { bookingsAPI } from '../utils/api';
+import { bookingsAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
 
 const Bookings = () => {
   const { user, userType } = useUser();
   const [activeTab, setActiveTab] = useState('current');
-  const [receivedBookings, setReceivedBookings] = useState([]);
-  const [sentBookings, setSentBookings] = useState([]);
-  const [currentBookings, setCurrentBookings] = useState([]);
+  const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const isReceivedByMe = (booking) => booking.requestedTo?._id === user?._id;
+  const receivedBookings = bookings.filter(booking => isReceivedByMe(booking) && booking.status === 'pending');
+  const sentBookings = bookings.filter(booking => !isReceivedByMe(booking));
+  const currentBookings = bookings.filter(booking => booking.status === 'accepted');
 
   useEffect(() => {
     fetchBookings();
@@ -33,22 +36,10 @@ const Bookings = () => {
   const fetchBookings = async () => {
     setLoading(true);
     try {
-      const [receivedRes, sentRes] = await Promise.all([
-        bookingsAPI.getReceived(),
-        bookingsAPI.getSent()
-      ]);
-
-      const received = receivedRes.data || [];
-      const sent = sentRes.data || [];
-
-      setReceivedBookings(received);
-      setSentBookings(sent);
-
-      // Current bookings = all accepted bookings (both received and sent)
-      const current = [...received, ...sent].filter(
-        booking => booking.status === 'accepted'
-      );
-      setCurrentBookings(current);
+      // /bookings/received only lists pending requests, so accepted ones would
+      // disappear for the person who accepted them. Load everything and split it.
+      const response = await bookingsAPI.getAll();
+      setBookings(response.data || []);
     } catch (error) {
       console.error('Failed to fetch bookings:', error);
       toast.error('Failed to load bookings');
@@ -67,7 +58,7 @@ const Bookings = () => {
       }
     } catch (error) {
       console.error('Failed to accept booking:', error);
-      toast.error(error.response?.data?.message || 'Failed to accept booking');
+      toast.error(getErrorMessage(error, 'Failed to accept booking'));
     }
   };
 
@@ -83,7 +74,7 @@ const Bookings = () => {
       }
     } catch (error) {
       console.error('Failed to reject booking:', error);
-      toast.error(error.response?.data?.message || 'Failed to reject booking');
+      toast.error(getErrorMessage(error, 'Failed to reject booking'));
     }
   };
 
@@ -101,7 +92,7 @@ const Bookings = () => {
       }
     } catch (error) {
       console.error('Failed to cancel booking:', error);
-      toast.error(error.response?.data?.message || 'Failed to cancel booking');
+      toast.error(getErrorMessage(error, 'Failed to cancel booking'));
     }
   };
 
@@ -119,7 +110,7 @@ const Bookings = () => {
       }
     } catch (error) {
       console.error('Failed to complete booking:', error);
-      toast.error(error.response?.data?.message || 'Failed to complete booking');
+      toast.error(getErrorMessage(error, 'Failed to complete booking'));
     }
   };
 
@@ -145,6 +136,8 @@ const Bookings = () => {
   const renderBookingCard = (booking, isReceived) => {
     const isTruckBooking = booking.bookingType === 'truck-booking';
     const otherParty = isReceived ? booking.requestedBy : booking.requestedTo;
+    // contactDetails belongs to the requester, so only the receiver should call it
+    const contact = isReceived ? { ...otherParty, ...booking.contactDetails } : otherParty;
 
     return (
       <motion.div
@@ -228,12 +221,12 @@ const Bookings = () => {
           <div className="space-y-1 text-sm">
             <div className="flex items-center gap-2 text-gray-700">
               <User className="w-4 h-4" />
-              <span>{booking.contactDetails?.name}</span>
+              <span>{contact?.name}</span>
             </div>
             <div className="flex items-center gap-2 text-gray-700">
               <Phone className="w-4 h-4" />
-              <a href={`tel:${booking.contactDetails?.phone}`} className="hover:text-primary-green">
-                {booking.contactDetails?.phone}
+              <a href={`tel:${contact?.phone}`} className="hover:text-primary-green">
+                {contact?.phone}
               </a>
             </div>
             {otherParty?.email && (
@@ -305,7 +298,7 @@ const Bookings = () => {
                 Mark as Completed
               </button>
               <a
-                href={`tel:${booking.contactDetails?.phone}`}
+                href={`tel:${contact?.phone}`}
                 className="flex-1 bg-primary-green text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
               >
                 <Phone className="w-4 h-4" />
@@ -388,12 +381,7 @@ const Bookings = () => {
               <div>
                 {currentBookings.length > 0 ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {currentBookings.map(booking => {
-                      // Determine if this is a received or sent booking
-                      const isReceived = booking.requestedTo?._id === user?.id || 
-                                        booking.requestedTo?.email === user?.email;
-                      return renderBookingCard(booking, isReceived);
-                    })}
+                    {currentBookings.map(booking => renderBookingCard(booking, isReceivedByMe(booking)))}
                   </div>
                 ) : (
                   <div className="text-center py-16 bg-white rounded-lg">

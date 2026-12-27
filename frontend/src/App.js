@@ -15,7 +15,6 @@ import Contact from './pages/Contact';
 import Auth from './pages/Auth';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
-import UserDebug from './pages/UserDebug';
 import MyListings from './pages/MyListings';
 import Bookings from './pages/Bookings';
 // LiveTracking removed as per requirement
@@ -47,7 +46,6 @@ function App() {
               <Route path="/auth" element={<Auth />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
-              <Route path="/debug" element={<UserDebug />} />
               <Route path="/my-listings" element={
                 <PrivateRoute>
                   <MyListings />

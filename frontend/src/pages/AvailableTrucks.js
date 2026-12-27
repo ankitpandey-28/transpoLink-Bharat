@@ -57,13 +57,16 @@ const AvailableTrucks = () => {
     }
   };
 
+  // Ids match the vehicle types that the Post Truck form saves
   const truckTypes = [
     { id: "all", name: t('allTypes') },
-    { id: "box", name: t('boxTruck') },
-    { id: "flatbed", name: t('flatbed') },
-    { id: "refrigerated", name: t('refrigerated') },
-    { id: "tanker", name: t('tanker') },
+    { id: "mini-truck", name: t('miniTruck') },
+    { id: "pickup", name: t('pickupTruck') },
+    { id: "truck", name: t('truck') },
     { id: "container", name: t('container') },
+    { id: "trailer", name: t('trailer') },
+    { id: "tempo", name: t('tempo') },
+    { id: "refrigerated", name: t('refrigerated') },
   ];
   const locations = [
     { id: "all", name: t('allLocations') },
@@ -113,19 +116,6 @@ const AvailableTrucks = () => {
     const destinationCity = (truck.destinationLocation?.city || '').toLowerCase();
     const destinationState = (truck.destinationLocation?.state || '').toLowerCase();
     
-    // Debug logging
-    if (fromLocation || toLocation) {
-      console.log('Filtering truck:', {
-        vehicleNumber: truck.vehicleNumber,
-        currentCity,
-        currentState,
-        destinationCity,
-        destinationState,
-        searchFrom: fromLocation?.toLowerCase(),
-        searchTo: toLocation?.toLowerCase()
-      });
-    }
-    
     const searchTermLower = searchTerm.toLowerCase();
     
     const matchesSearch =
@@ -141,7 +131,10 @@ const AvailableTrucks = () => {
       destinationState.includes(searchTermLower);
 
     const matchesType =
-      selectedType === "all" || vehicleType === selectedType.toLowerCase();
+      selectedType === "all" ||
+      (selectedType === "refrigerated"
+        ? Boolean(truck.features?.refrigerated)
+        : vehicleType === selectedType);
     const matchesLocation =
       selectedLocation === "all" ||
       currentCity.includes(selectedLocation.toLowerCase()) ||
@@ -161,20 +154,6 @@ const AvailableTrucks = () => {
     
     const matchesDate = !searchDate || 
       new Date(truck.availableFrom).toISOString().split('T')[0] === searchDate;
-
-    // Debug logging for filter results
-    if (fromLocation || toLocation) {
-      console.log('Filter results:', {
-        vehicleNumber: truck.vehicleNumber,
-        matchesFrom,
-        matchesTo,
-        matchesSearch,
-        matchesType,
-        matchesLocation,
-        matchesDate,
-        finalResult: matchesSearch && matchesType && matchesLocation && matchesFrom && matchesTo && matchesDate
-      });
-    }
 
     return (
       matchesSearch &&
@@ -489,7 +468,7 @@ const AvailableTrucks = () => {
                       <div className="text-xs text-gray-500">Per kilometer</div>
                     </div>
                     {/* Action Buttons */}
-                    {isAuthenticated && userType === 'businessman' && truck.postedBy?._id !== user?.id ? (
+                    {isAuthenticated && userType === 'businessman' && truck.postedBy?._id !== user?._id && (truck.status || 'available') === 'available' ? (
                       <div className="space-y-2">
                         <button
                           onClick={() => {

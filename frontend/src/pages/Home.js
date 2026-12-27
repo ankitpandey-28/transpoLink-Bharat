@@ -84,7 +84,7 @@ const Home = () => {
     e.preventDefault();
     
     // Navigate based on user role
-    if (isAuthenticated && userType === 'driver') {
+    if (isAuthenticated && userType === 'truck_driver') {
       // Driver searches for goods
       const searchParams = new URLSearchParams();
       if (searchData.from) searchParams.append('from', searchData.from);
@@ -105,33 +105,33 @@ const Home = () => {
 
   // Dynamic content based on user role
   const getHeroTitle = () => {
-    if (isAuthenticated && userType === 'driver') {
+    if (isAuthenticated && userType === 'truck_driver') {
       return (
         <>
-          {language === 'en' ? 'Find goods going your way' : 'अपने दिशा में वस्तुओं का खोजें'}
-          <span className="block text-primary-orange">{language === 'en' ? 'your way' : 'अपने दिशा में'}</span>
+          {language === 'en' ? 'Find goods going' : 'सामान खोजें'}
+          <span className="block text-primary-orange">{language === 'en' ? 'your way' : 'अपनी दिशा में'}</span>
         </>
       );
     } else {
       return (
         <>
-          {language === 'en' ? 'Find trucks going your way' : 'अपने दिशा में ट्रकों का खोजें'}
-          <span className="block text-primary-orange">{language === 'en' ? 'your way' : 'अपने दिशा में'}</span>
+          {language === 'en' ? 'Find trucks going' : 'ट्रक खोजें'}
+          <span className="block text-primary-orange">{language === 'en' ? 'your way' : 'अपनी दिशा में'}</span>
         </>
       );
     }
   };
 
   const getHeroDescription = () => {
-    if (isAuthenticated && userType === 'driver') {
-      return language === 'en' ? 'Post your goods and find drivers to transport them.' : 'अपनी वस्तुओं को पोस्ट करें और उन्हें वाहनों से भेजने वाले व्यापारी को खोजें।';
+    if (isAuthenticated && userType === 'truck_driver') {
+      return language === 'en' ? 'Post your truck and find goods to transport.' : 'अपना ट्रक पोस्ट करें और ले जाने के लिए सामान खोजें।';
     } else {
-      return language === 'en' ? 'Post your truck and find goods to transport.' : 'अपने ट्रक को पोस्ट करें और उन्हें वाहनों से वस्तुओं को भेजने वाले व्यापारी को खोजें।';
+      return language === 'en' ? 'Post your goods and find trucks to transport them.' : 'अपना सामान पोस्ट करें और उसे ले जाने के लिए ट्रक खोजें।';
     }
   };
 
   const getSearchButtonText = () => {
-    if (isAuthenticated && userType === 'driver') {
+    if (isAuthenticated && userType === 'truck_driver') {
       return language === 'en' ? 'Find Goods' : 'वस्तुओं का खोजें';
     } else {
       return language === 'en' ? 'Find Trucks' : 'ट्रकों का खोजें';
@@ -139,7 +139,7 @@ const Home = () => {
   };
 
   const getSearchPlaceholder = () => {
-    if (isAuthenticated && userType === 'driver') {
+    if (isAuthenticated && userType === 'truck_driver') {
       return language === 'en' ? 'Enter pickup city' : 'उठाने का शहर दर्ज करें';
     } else {
       return language === 'en' ? 'Enter pickup city' : 'उठाने का शहर दर्ज करें';
@@ -147,7 +147,7 @@ const Home = () => {
   };
 
   const getDestinationPlaceholder = () => {
-    if (isAuthenticated && userType === 'driver') {
+    if (isAuthenticated && userType === 'truck_driver') {
       return language === 'en' ? 'Enter delivery city' : 'विधान का शहर दर्ज करें';
     } else {
       return language === 'en' ? 'Enter delivery city' : 'विधान का शहर दर्ज करें';
@@ -155,7 +155,7 @@ const Home = () => {
   };
 
   const getFeatures = () => {
-    if (isAuthenticated && userType === 'driver') {
+    if (isAuthenticated && userType === 'truck_driver') {
       return [
         {
           icon: <Navigation className="w-12 h-12" />,
@@ -314,7 +314,7 @@ const Home = () => {
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
                       <Calendar className="w-4 h-4 mr-2 text-primary-green" />
-                      {isAuthenticated && userType === 'driver' ? (language === 'en' ? 'Pickup Date' : 'उठाने का तारीख') : (language === 'en' ? 'Loading Date' : 'तारीख लोडिंग हो रही है')}
+                      {isAuthenticated && userType === 'truck_driver' ? (language === 'en' ? 'Pickup Date' : 'उठाने का तारीख') : (language === 'en' ? 'Loading Date' : 'तारीख लोडिंग हो रही है')}
                     </label>
                     <input
                       type="date"

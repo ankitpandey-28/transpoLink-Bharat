@@ -57,16 +57,19 @@ const AvailableGoods = () => {
     }
   };
 
+  // Ids match the cargo types that the Post Goods form saves
   const cargoTypes = [
     { id: 'all', name: t('allTypes') },
-    { id: 'general', name: t('generalCargo') },
-    { id: 'heavy', name: t('heavyMachinery') },
-    { id: 'furniture', name: t('furniture') },
     { id: 'electronics', name: t('electronics') },
-    { id: 'construction', name: t('constructionMaterials') },
-    { id: 'agricultural', name: t('agriculturalProducts') },
-    { id: 'industrial', name: t('industrialEquipment') },
-    { id: 'retail', name: t('retailGoods') }
+    { id: 'householdGoods', name: t('householdGoods') },
+    { id: 'industrialEquipment', name: t('industrialEquipment') },
+    { id: 'fmcgGoods', name: t('fmcgGoods') },
+    { id: 'constructionMaterial', name: t('constructionMaterials') },
+    { id: 'automobileParts', name: t('automobileParts') },
+    { id: 'textiles', name: t('textiles') },
+    { id: 'agriculturalProduce', name: t('agriculturalProducts') },
+    { id: 'chemicals', name: t('chemicals') },
+    { id: 'other', name: t('other') }
   ];
 
   const locations = [
@@ -447,7 +450,7 @@ const AvailableGoods = () => {
                     </div>
 
                     {/* Action Buttons */}
-                    {isAuthenticated && userType === 'truck_driver' && item.postedBy?._id !== user?.id ? (
+                    {isAuthenticated && userType === 'truck_driver' && item.postedBy?._id !== user?._id && (item.status || 'posted') === 'posted' ? (
                       <div className="space-y-2">
                         <button
                           onClick={() => {

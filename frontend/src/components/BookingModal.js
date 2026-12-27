@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Truck, Package, MapPin, Calendar, DollarSign, Phone, User } from 'lucide-react';
-import { bookingsAPI } from '../utils/api';
+import { bookingsAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
 
 const BookingModal = ({ isOpen, onClose, item, bookingType, user }) => {
@@ -55,7 +55,7 @@ const BookingModal = ({ isOpen, onClose, item, bookingType, user }) => {
         [bookingType === 'truck-booking' ? 'truck' : 'goods']: item._id,
         requestedTo: ownerId,
         pickupLocation: bookingType === 'goods-booking' ? item.pickupLocation : item.currentLocation,
-        deliveryLocation: bookingType === 'goods-booking' ? item.deliveryLocation : null,
+        deliveryLocation: bookingType === 'goods-booking' ? item.deliveryLocation : item.destinationLocation || null,
         pickupDate: formData.pickupDate,
         deliveryDate: formData.deliveryDate || undefined,
         agreedPrice: parseFloat(formData.agreedPrice),
@@ -65,8 +65,6 @@ const BookingModal = ({ isOpen, onClose, item, bookingType, user }) => {
         },
         notes: formData.notes
       };
-
-      console.log('Sending booking data:', bookingData);
 
       const response = await bookingsAPI.create(bookingData);
 
@@ -85,8 +83,7 @@ const BookingModal = ({ isOpen, onClose, item, bookingType, user }) => {
       }
     } catch (error) {
       console.error('Booking error:', error);
-      console.error('Error details:', error.response?.data || error.message);
-      toast.error(error.response?.data?.message || error.message || 'Failed to send booking request');
+      toast.error(getErrorMessage(error, 'Failed to send booking request'));
     } finally {
       setIsSubmitting(false);
     }

@@ -12,7 +12,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
-import { goodsAPI } from '../utils/api';
+import { goodsAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
 
 const PostGoods = () => {
@@ -149,7 +149,7 @@ const PostGoods = () => {
         'construction': 'constructionMaterial',
         'automobile': 'automobileParts',
         'textiles': 'textiles',
-        'agriculture': 'agriculturalProducts',
+        'agriculture': 'agriculturalProduce',
         'chemicals': 'chemicals',
         'other': 'other'
       };
@@ -172,8 +172,6 @@ const PostGoods = () => {
         },
         notes: formData.additionalNotes
       };
-
-      console.log('Sending goods data:', goodsData); // Debug log
 
       // Call backend API
       const response = await goodsAPI.create(goodsData);
@@ -211,15 +209,7 @@ const PostGoods = () => {
     } catch (error) {
       console.error('Failed to post goods:', error);
       
-      // Extract detailed error message
-      let errorMessage = 'Failed to post goods. Please try again.';
-      if (typeof error === 'string') {
-        errorMessage = error;
-      } else if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
+      const errorMessage = getErrorMessage(error, 'Failed to post goods. Please try again.');
       
       toast.error(errorMessage, {
         duration: 5000,
