@@ -1,68 +1,114 @@
-# TranspoLink Bharat
+<div align="center">
 
-TranspoLink Bharat is a full-stack logistics platform that connects truck drivers/owners with businesses that need to move goods.
-It lets users post and browse available trucks and available goods, manage bookings, and use the UI in English/Hindi.
+# 🚚 TranspoLink Bharat
 
-## What this application does
+**Find trucks going your way.**<br>
+A logistics platform that connects businesses moving goods with truck drivers and owners across India.
 
-- For businesses (clients): post goods/cargo requirements, browse available trucks, create bookings.
-- For drivers/owners: post truck availability, browse available goods, accept/coordinate bookings.
+![React](https://img.shields.io/badge/React_18-20232A?logo=react&logoColor=61DAFB)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
 
-## Key features
+[Features](#-features) · [Run locally](#-run-locally) · [API](#-api) · [Documentation](#-documentation)
 
-- JWT authentication (register, login, protected routes)
-- Goods and truck listings (create, browse, update)
-- Bookings (create, accept/reject flows)
-- Bilingual UI (English <-> Hindi toggle)
+<img src="docs/images/home.png" alt="TranspoLink Bharat home page with truck search" width="90%">
 
-## Tech stack
+</div>
 
-- Frontend: React (Create React App), Tailwind CSS, React Router, Axios
-- Backend: Node.js, Express, MongoDB (Mongoose), JWT, bcrypt
+## ✨ Features
 
-## Project structure
+| 🏢 For businesses | 🚛 For drivers and owners |
+|---|---|
+| Post goods that need transport | Post a truck and its route |
+| Search available trucks | Browse available goods |
+| Send booking requests | Accept or reject bookings |
 
-- frontend/  (React app UI)
-- backend/   (Express API + MongoDB models)
-- docs/      (documentation)
+Both sides also get:
 
-## Run locally
+- 🔐 **Accounts:** sign-up and sign-in with JWT
+- 📋 **My listings and bookings:** follow a booking from request to completion
+- 🌐 **English and Hindi:** switch the language at any time
 
-Prerequisites: Node.js (LTS recommended), MongoDB (local) or MongoDB Atlas.
+## 🧭 How it works
 
-Backend:
-1) cd backend
-2) npm install
-3) copy .env.example .env
-4) Set MONGODB_URI=mongodb://localhost:27017/transpolink-bharat in backend/.env
-5) npm run dev
+```mermaid
+flowchart LR
+    A["🏢 Business<br/>posts goods"] --> C["📋 Booking request"]
+    B["🚛 Driver<br/>posts a truck"] --> C
+    C --> D{"Accepted?"}
+    D -->|Yes| E["✅ Transport and complete"]
+    D -->|No| F["🔁 Find another match"]
+```
 
-Frontend:
-1) cd frontend
-2) npm install
-3) npm start
+## 🛠 Tech stack
 
-Frontend API base URL:
-- Uses REACT_APP_API_URL (example: http://localhost:5000/api).
-- If not set, defaults to http://localhost:5000/api.
+| Layer | Technology |
+|---|---|
+| **Frontend** | React 18, React Router, Tailwind CSS, Framer Motion, Axios |
+| **Backend** | Node.js, Express, JWT, bcrypt |
+| **Database** | MongoDB with Mongoose |
 
-## API (high level)
+## 🚀 Run locally
 
-- GET /api/health
-- POST /api/auth/register, POST /api/auth/login, GET /api/auth/me
-- Goods: /api/goods
-- Trucks: /api/trucks
-- Bookings: /api/bookings (see backend/src/routes/bookings.js)
+You need Node.js and MongoDB, either local or on Atlas.
 
-## Common issues
+**1. Start the backend**
 
-- Invalid credentials: your local MongoDB is a fresh database; sign up first.
-- MongoDB ECONNREFUSED 127.0.0.1:27017: MongoDB is not running locally.
+```bash
+git clone https://github.com/ankitpandey-28/transpoLink-Bharat.git
+cd transpoLink-Bharat/backend
+npm install
+cp .env.example .env
+npm run dev
+```
 
-## Environment files
+The example settings use a local MongoDB. Set your own `JWT_SECRET` in `.env`.
 
-.env files are not committed to Git. Use backend/.env.example and frontend/.env.example.
+**2. Start the frontend** in a second terminal, from the project folder
 
-## More docs
+```bash
+cd frontend
+npm install
+npm start
+```
 
-See docs/ for detailed guides (setup, translation system, troubleshooting).
+Open <http://localhost:3000>. The frontend calls `http://localhost:5000/api` unless you set `REACT_APP_API_URL`.
+
+<details>
+<summary><b>🩹 Common problems</b></summary>
+
+| Problem | Cause |
+|---|---|
+| "Invalid credentials" | A new database has no users. Sign up first |
+| `ECONNREFUSED 127.0.0.1:27017` | MongoDB is not running |
+
+</details>
+
+## 🔌 API
+
+| Path | Purpose |
+|---|---|
+| `GET /api/health` | Check that the server is running |
+| `/api/auth` | Register, sign in, sign out and get the current user |
+| `/api/goods` | List, view, post, update and delete goods |
+| `/api/trucks` | List, view, post, update and delete trucks |
+| `/api/bookings` | Create, list, accept, reject, cancel and complete bookings |
+
+More in the [backend README](backend/README.md).
+
+## 📁 Project structure
+
+```text
+transpoLink-Bharat/
+├── frontend/   React app
+├── backend/    Express API and MongoDB models
+└── docs/       Guides
+```
+
+## 📚 Documentation
+
+- **Start:** [Quick start](docs/QUICK_START.md) · [Complete setup](docs/COMPLETE_SETUP_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING_GUIDE.md)
+- **How it is built:** [Authentication](docs/AUTHENTICATION_IMPLEMENTATION.md) · [Data flow](docs/DATA_FLOW_IMPLEMENTATION.md) · [Translation](docs/TRANSLATION_GUIDE.md)
+- **Indian logistics:** [Truck standards](docs/INDIAN_TRUCK_STANDARDS.md) · [Cargo categories](docs/INDIAN_CARGO_CATEGORIES.md)
