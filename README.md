@@ -120,3 +120,5 @@ Notes in `docs/archive` describe earlier versions of the project.
 ## 👤 Author
 
 **Ankit Pandey** · [@ankitpandey-28](https://github.com/ankitpandey-28)
+
+**Original team:** Ankit Pandey, Vansh Rattan, Aryan Sood and Aditya Chauhan
