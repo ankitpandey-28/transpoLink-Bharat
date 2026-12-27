@@ -7,15 +7,18 @@ A logistics platform that connects businesses moving goods with truck drivers an
 
 ![React](https://img.shields.io/badge/React_18-20232A?logo=react&logoColor=61DAFB)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![Backend: moving to FastAPI](https://img.shields.io/badge/backend-moving_to_FastAPI-009688?logo=fastapi&logoColor=white)
 
 [Features](#-features) · [Run locally](#-run-locally) · [API](#-api) · [Documentation](#-documentation)
 
 <img src="docs/images/home.png" alt="TranspoLink Bharat home page with truck search" width="90%">
 
 </div>
+
+> [!WARNING]
+> **The backend is being rewritten in FastAPI and is not in this repository yet.** Until it is, accounts, listings and
+> bookings do not work. The earlier Node.js backend is in the
+> [Git history](https://github.com/ankitpandey-28/transpoLink-Bharat/tree/38bdb9c/backend).
 
 ## ✨ Features
 
@@ -47,46 +50,24 @@ flowchart LR
 | Layer | Technology |
 |---|---|
 | **Frontend** | React 18, React Router, Tailwind CSS, Framer Motion, Axios |
-| **Backend** | Node.js, Express, JWT, bcrypt |
-| **Database** | MongoDB with Mongoose |
+| **Backend** | FastAPI (planned) |
 
 ## 🚀 Run locally
 
-You need Node.js and MongoDB, either local or on Atlas.
-
-**1. Start the backend**
+You need Node.js. This starts the frontend only:
 
 ```bash
 git clone https://github.com/ankitpandey-28/transpoLink-Bharat.git
-cd transpoLink-Bharat/backend
-npm install
-cp .env.example .env
-npm run dev
-```
-
-The example settings use a local MongoDB. Set your own `JWT_SECRET` in `.env`.
-
-**2. Start the frontend** in a second terminal, from the project folder
-
-```bash
-cd frontend
+cd transpoLink-Bharat/frontend
 npm install
 npm start
 ```
 
 Open <http://localhost:3000>. The frontend calls `http://localhost:5000/api` unless you set `REACT_APP_API_URL`.
 
-<details>
-<summary><b>🩹 Common problems</b></summary>
-
-| Problem | Cause |
-|---|---|
-| "Invalid credentials" | A new database has no users. Sign up first |
-| `ECONNREFUSED 127.0.0.1:27017` | MongoDB is not running |
-
-</details>
-
 ## 🔌 API
+
+The frontend expects these endpoints from the new backend:
 
 | Path | Purpose |
 |---|---|
@@ -96,18 +77,17 @@ Open <http://localhost:3000>. The frontend calls `http://localhost:5000/api` unl
 | `/api/trucks` | List, view, post, update and delete trucks |
 | `/api/bookings` | Create, list, accept, reject, cancel and complete bookings |
 
-More in the [backend README](backend/README.md).
-
 ## 📁 Project structure
 
 ```text
 transpoLink-Bharat/
 ├── frontend/   React app
-├── backend/    Express API and MongoDB models
 └── docs/       Guides
 ```
 
 ## 📚 Documentation
+
+The setup and authentication guides still describe the earlier Node.js backend.
 
 - **Start:** [Quick start](docs/QUICK_START.md) · [Complete setup](docs/COMPLETE_SETUP_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING_GUIDE.md)
 - **How it is built:** [Authentication](docs/AUTHENTICATION_IMPLEMENTATION.md) · [Data flow](docs/DATA_FLOW_IMPLEMENTATION.md) · [Translation](docs/TRANSLATION_GUIDE.md)
