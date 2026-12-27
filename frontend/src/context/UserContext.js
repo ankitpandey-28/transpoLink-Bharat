@@ -214,7 +214,7 @@ export const UserProvider = ({ children }) => {
 
       // Available Trucks Page
       availableTrucks: 'Available Trucks',
-      findTrucksDescription: 'Find the perfect truck for your cargo. All drivers are verified and insured.',
+      findTrucksDescription: 'Find a truck for your cargo and contact the driver directly.',
       truckType: 'Truck Type',
       boxTruck: 'Box Truck',
       flatbed: 'Flatbed',
@@ -249,7 +249,7 @@ export const UserProvider = ({ children }) => {
 
       // Post Goods Page - Step 1
       postYourGoods: 'Post Your Goods',
-      postGoodsDescription: 'Fill out the form below to post your goods and connect with verified drivers.',
+      postGoodsDescription: 'Fill out the form below to post your goods and connect with truck drivers.',
       goodsInformation: 'Goods Information',
       requestTitle: 'Request Title',
       requestTitlePlaceholder: 'e.g., Transport 500kg Electronics from Delhi to Mumbai',
@@ -557,7 +557,7 @@ export const UserProvider = ({ children }) => {
 
       // Available Trucks Page
       availableTrucks: 'उपलब्ध ट्रक',
-      findTrucksDescription: 'अपने माल के लिए सही ट्रक खोजें। सभी ड्राइवर सत्यापित और बीमाकृत हैं।',
+      findTrucksDescription: 'अपने माल के लिए ट्रक खोजें और सीधे ड्राइवर से संपर्क करें।',
       truckType: 'ट्रक का प्रकार',
       boxTruck: 'बॉक्स ट्रक',
       flatbed: 'फ्लैटबेड',
@@ -592,7 +592,7 @@ export const UserProvider = ({ children }) => {
 
       // Post Goods Page - Step 1
       postYourGoods: 'अपना माल पोस्ट करें',
-      postGoodsDescription: 'अपना माल पोस्ट करने और सत्यापित ड्राइवरों से जुड़ने के लिए नीचे दिया गया फॉर्म भरें।',
+      postGoodsDescription: 'अपना माल पोस्ट करने और ट्रक ड्राइवरों से जुड़ने के लिए नीचे दिया गया फॉर्म भरें।',
       goodsInformation: 'माल की जानकारी',
       requestTitle: 'अनुरोध शीर्षक',
       requestTitlePlaceholder: 'उदा., दिल्ली से मुंबई तक 500 किलो इलेक्ट्रॉनिक्स का परिवहन',

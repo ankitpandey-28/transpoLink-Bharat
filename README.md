@@ -111,8 +111,12 @@ transpoLink-Bharat/
 
 ## 📚 Documentation
 
-The setup and authentication guides still describe the earlier Node.js backend.
+Notes in `docs/archive` describe earlier versions of the project.
 
 - **Start:** [Quick start](docs/QUICK_START.md) · [Complete setup](docs/COMPLETE_SETUP_GUIDE.md) · [Troubleshooting](docs/TROUBLESHOOTING_GUIDE.md)
 - **How it is built:** [Authentication](docs/AUTHENTICATION_IMPLEMENTATION.md) · [Data flow](docs/DATA_FLOW_IMPLEMENTATION.md) · [Translation](docs/TRANSLATION_GUIDE.md)
 - **Indian logistics:** [Truck standards](docs/INDIAN_TRUCK_STANDARDS.md) · [Cargo categories](docs/INDIAN_CARGO_CATEGORIES.md)
+
+## 👤 Author
+
+**Ankit Pandey** · [@ankitpandey-28](https://github.com/ankitpandey-28)

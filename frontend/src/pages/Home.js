@@ -164,8 +164,8 @@ const Home = () => {
         },
         {
           icon: <Shield className="w-12 h-12" />,
-          title: language === 'en' ? 'Trust verified businesses' : 'विश्वसनीय व्यापारी',
-          description: language === 'en' ? 'All businesses verified' : 'सभी व्यापारी सत्यापित हैं'
+          title: language === 'en' ? 'Deal directly with businesses' : 'व्यापारियों से सीधे बात करें',
+          description: language === 'en' ? 'Call or email the owner of the goods' : 'सामान के मालिक को कॉल या ईमेल करें'
         },
         {
           icon: <Search className="w-12 h-12" />,
@@ -182,8 +182,8 @@ const Home = () => {
         },
         {
           icon: <Shield className="w-12 h-12" />,
-          title: language === 'en' ? 'Trust verified drivers' : 'विश्वसनीय वाहन चालक',
-          description: language === 'en' ? 'All drivers verified' : 'सभी वाहन चालक सत्यापित हैं'
+          title: language === 'en' ? 'Deal directly with drivers' : 'ड्राइवरों से सीधे बात करें',
+          description: language === 'en' ? 'Call or email the truck driver' : 'ट्रक ड्राइवर को कॉल या ईमेल करें'
         },
         {
           icon: <Search className="w-12 h-12" />,
