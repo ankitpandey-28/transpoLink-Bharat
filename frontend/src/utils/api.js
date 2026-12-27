@@ -147,6 +147,12 @@ export const goodsAPI = {
     return response.data;
   },
 
+  // Pause goods, or show them again
+  updateAvailability: async (id, availabilityData) => {
+    const response = await api.patch(`/goods/${id}/availability`, availabilityData);
+    return response.data;
+  },
+
   // Delete goods
   delete: async (id) => {
     const response = await api.delete(`/goods/${id}`);

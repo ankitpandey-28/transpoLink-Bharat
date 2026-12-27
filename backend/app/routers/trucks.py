@@ -8,7 +8,7 @@ from ..db import DB
 from ..models import Truck, User
 from ..schemas import Availability, Many, One, Reply, TruckCreate, TruckOut, TruckUpdate, VehicleType, many
 from ..security import CurrentUser, Viewer
-from ..services import get_listing, get_own_listing, remove_listing
+from ..services import get_listing, get_own_listing, remove_listing, require_unbooked
 
 router = APIRouter(prefix="/trucks", tags=["trucks"])
 
@@ -73,6 +73,7 @@ def get_truck(truck_id: uuid.UUID, viewer: Viewer, db: DB):
 @router.put("/{truck_id}", response_model=One[TruckOut])
 def update_truck(truck_id: uuid.UUID, body: TruckUpdate, user: CurrentUser, db: DB):
     truck = get_own_listing(db, Truck, truck_id, user)
+    require_unbooked(truck)
     for field, value in columns(body).items():
         setattr(truck, field, value)
     db.commit()
@@ -83,8 +84,7 @@ def update_truck(truck_id: uuid.UUID, body: TruckUpdate, user: CurrentUser, db: 
 @router.patch("/{truck_id}/availability", response_model=One[TruckOut])
 def update_availability(truck_id: uuid.UUID, body: Availability, user: CurrentUser, db: DB):
     truck = get_own_listing(db, Truck, truck_id, user)
-    if truck.status == "booked":
-        raise HTTPException(409, "This truck has an active booking. Complete or cancel the booking first.")
+    require_unbooked(truck)
     truck.status = "available" if body.is_available else "maintenance"
     db.commit()
     return {"message": "Truck availability updated successfully", "data": show(truck, user)}

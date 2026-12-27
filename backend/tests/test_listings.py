@@ -69,10 +69,33 @@ def test_owner_can_edit_but_not_protected_fields(driver, business, truck):
     assert driver("PUT", path, {"currentLocation": None})[0] == 422
 
 
+def test_pausing_goods(visitor, driver, business, goods):
+    path, request = f"/goods/{goods['_id']}/availability", book(driver, goods=goods)[1]["data"]
+    assert business.ok("PATCH", path, {"isAvailable": False})["status"] == "paused"
+    assert visitor.ok("GET", "/goods") == []
+    assert [g["status"] for g in business.ok("GET", "/goods?mine=true")] == ["paused"]
+    assert business("PUT", f"/bookings/{request['_id']}/accept")[0] == 409
+    assert business.ok("PATCH", path, {"isAvailable": True})["status"] == "posted"
+    business.ok("PUT", f"/bookings/{request['_id']}/accept")
+
+
+def test_booked_listings_cannot_be_edited_or_paused(driver, business, truck, goods):
+    accepted = [(driver, book(business, truck=truck)[1]["data"], f"/trucks/{truck['_id']}", {"pricePerKm": 30}),
+                (business, book(driver, goods=goods)[1]["data"], f"/goods/{goods['_id']}", {"weight": 5})]
+    for owner, request, path, change in accepted:
+        owner.ok("PUT", f"/bookings/{request['_id']}/accept")
+        assert owner("PUT", path, change)[0] == 409
+        assert owner("PATCH", f"{path}/availability", {"isAvailable": False})[0] == 409
+        owner.ok("PUT", f"/bookings/{request['_id']}/complete")
+    driver.ok("PUT", f"/trucks/{truck['_id']}", {"pricePerKm": 30})
+    assert business("PATCH", f"/goods/{goods['_id']}/availability", {"isAvailable": True})[0] == 409, "delivered goods"
+
+
 def test_strangers_cannot_change_listings(join, truck, goods):
     stranger = join("stranger", "truck_driver")
     for method, path, body in [("PUT", f"/trucks/{truck['_id']}", {"pricePerKm": 1}), ("DELETE", f"/trucks/{truck['_id']}", None),
                                ("PATCH", f"/trucks/{truck['_id']}/availability", {"isAvailable": False}),
+                               ("PATCH", f"/goods/{goods['_id']}/availability", {"isAvailable": False}),
                                ("PUT", f"/goods/{goods['_id']}", {"weight": 1}), ("DELETE", f"/goods/{goods['_id']}", None)]:
         assert stranger(method, path, body)[0] == 403
 

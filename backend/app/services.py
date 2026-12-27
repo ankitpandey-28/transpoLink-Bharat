@@ -38,6 +38,14 @@ def get_own_listing(db: Session, model, listing_id: uuid.UUID, user: User):
     return listing
 
 
+def require_unbooked(listing) -> None:
+    """The people in a booking agreed to the listing as it was, so it stays unchanged."""
+    if listing.status in ("booked", "assigned"):
+        raise HTTPException(409, "This listing has an active booking. Complete or cancel the booking first.")
+    if listing.status == "delivered":
+        raise HTTPException(409, "These goods have already been delivered")
+
+
 def close_requests(db: Session, model, listing_id: uuid.UUID, message: str, *, keep: uuid.UUID | None = None) -> None:
     """Reject the requests still waiting for a listing that is no longer open."""
     query = update(Booking).where(booking_column(model) == listing_id, Booking.status == "pending")

@@ -51,6 +51,7 @@
         <li>Post goods that need transport</li>
         <li>Search trucks by type, city and date</li>
         <li>Send a booking request with your price</li>
+        <li>Edit or pause goods at any time before they are booked</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -59,6 +60,7 @@
         <li>Post a truck, its route and price per km</li>
         <li>Browse goods and offer to carry them</li>
         <li>Accept or reject requests</li>
+        <li>Edit or pause a truck at any time before it is booked</li>
       </ul>
     </td>
   </tr>
@@ -158,8 +160,8 @@ Open <http://localhost:3000>. The API has interactive documentation at <http://l
 | `GET /api/health` | Check that the server is running |
 | `/api/auth` | Register, sign in, sign out and get the current user |
 | `/api/users/{id}` | View, update and delete your account |
-| `/api/goods` | List, view, post, update and delete goods |
-| `/api/trucks` | List, view, post, update and delete trucks |
+| `/api/goods` | List, view, post, update, pause and delete goods |
+| `/api/trucks` | List, view, post, update, pause and delete trucks |
 | `/api/bookings` | Create, list, accept, reject, cancel and complete bookings |
 
 See the [backend README](backend/README.md) for settings, booking rules and tests.

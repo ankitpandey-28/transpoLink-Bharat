@@ -6,9 +6,9 @@ from sqlalchemy import select
 
 from ..db import DB
 from ..models import Goods, User
-from ..schemas import CargoType, GoodsCreate, GoodsOut, GoodsUpdate, Many, One, Reply, many
+from ..schemas import Availability, CargoType, GoodsCreate, GoodsOut, GoodsUpdate, Many, One, Reply, many
 from ..security import CurrentUser, Viewer
-from ..services import get_listing, get_own_listing, remove_listing
+from ..services import get_listing, get_own_listing, remove_listing, require_unbooked
 
 router = APIRouter(prefix="/goods", tags=["goods"])
 
@@ -69,11 +69,21 @@ def get_goods(goods_id: uuid.UUID, viewer: Viewer, db: DB):
 @router.put("/{goods_id}", response_model=One[GoodsOut])
 def update_goods(goods_id: uuid.UUID, body: GoodsUpdate, user: CurrentUser, db: DB):
     goods = get_own_listing(db, Goods, goods_id, user)
+    require_unbooked(goods)
     for field, value in body.model_dump(exclude_unset=True).items():
         setattr(goods, field, value)
     db.commit()
     db.refresh(goods)
     return {"message": "Goods updated successfully", "data": show(goods, user)}
+
+
+@router.patch("/{goods_id}/availability", response_model=One[GoodsOut])
+def update_availability(goods_id: uuid.UUID, body: Availability, user: CurrentUser, db: DB):
+    goods = get_own_listing(db, Goods, goods_id, user)
+    require_unbooked(goods)
+    goods.status = "posted" if body.is_available else "paused"
+    db.commit()
+    return {"message": "Goods availability updated successfully", "data": show(goods, user)}
 
 
 @router.delete("/{goods_id}", response_model=Reply)

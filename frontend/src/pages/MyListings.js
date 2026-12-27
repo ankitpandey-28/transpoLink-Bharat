@@ -7,10 +7,13 @@ import {
   Trash2, 
   MapPin,
   Calendar,
-  Phone
+  Phone,
+  Pencil,
+  Pause,
+  Play
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
-import { formatDate, formatNumber, placeLabel, vehicleLabel } from '../utils/format';
+import { canChange, formatDate, formatNumber, isOpen, placeLabel, vehicleLabel } from '../utils/format';
 import { trucksAPI, goodsAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
 
@@ -71,6 +74,38 @@ const MyListings = () => {
       console.error('Failed to delete goods:', error);
       toast.error(getErrorMessage(error, t('deleteFailed')));
     }
+  };
+
+  // Hide a listing from others without deleting it, or show it again
+  const handlePause = async (listing, listingsAPI, setListings) => {
+    try {
+      const { data } = await listingsAPI.updateAvailability(listing._id, { isAvailable: !isOpen(listing) });
+      setListings(listings => listings.map(item => (item._id === data._id ? data : item)));
+      toast.success(t(isOpen(data) ? 'listingResumed' : 'listingPaused'));
+    } catch (error) {
+      toast.error(getErrorMessage(error, t('saveFailed')));
+    }
+  };
+
+  const renderActions = (listing, path, listingsAPI, setListings) => {
+    if (!canChange(listing)) {
+      return listing.status === 'delivered' ? null : (
+        <p className="text-xs text-gray-500">{t('lockedWhileBooked')}</p>
+      );
+    }
+    const button = 'flex-1 flex items-center justify-center gap-2 py-2 px-3 text-sm font-medium rounded-lg border transition-colors';
+    return (
+      <div className="flex gap-2">
+        <Link to={`/my-listings/${path}/${listing._id}/edit`} className={`${button} border-primary-green text-primary-green hover:bg-green-50`}>
+          <Pencil className="w-4 h-4" />
+          {t('edit')}
+        </Link>
+        <button onClick={() => handlePause(listing, listingsAPI, setListings)} className={`${button} border-gray-300 text-gray-700 hover:bg-gray-50`}>
+          {isOpen(listing) ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+          {t(isOpen(listing) ? 'pause' : 'resume')}
+        </button>
+      </div>
+    );
   };
 
   const renderTruckCard = (truck) => (
@@ -140,6 +175,7 @@ const MyListings = () => {
             ₹{truck.pricePerKm}{t('perKm')}
           </span>
         </div>
+        {renderActions(truck, 'trucks', trucksAPI, setMyTrucks)}
       </div>
     </motion.div>
   );
@@ -242,6 +278,7 @@ const MyListings = () => {
             </span>
           )}
         </div>
+        {renderActions(goods, 'goods', goodsAPI, setMyGoods)}
       </div>
     </motion.div>
   );

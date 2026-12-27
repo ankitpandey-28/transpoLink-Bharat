@@ -262,6 +262,15 @@ const Navbar = () => {
                           </div>
                         </div>
                         
+                        <Link
+                          to="/profile"
+                          onClick={() => setIsProfileOpen(false)}
+                          className="px-4 py-2.5 text-sm text-neutral-text hover:bg-primary-green/5 hover:text-primary-green flex items-center space-x-3 transition-all duration-150 font-medium"
+                        >
+                          <User className="w-4 h-4" />
+                          <span>{t('myProfile')}</span>
+                        </Link>
+
                         {/* Logout Button */}
                         <button
                           onClick={handleLogout}

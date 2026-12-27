@@ -13,7 +13,7 @@ CARGO_TYPES = (
     "automobileParts", "textiles", "electronics", "perishableGoods", "chemicals", "other",
 )
 TRUCK_STATUSES = ("available", "booked", "maintenance", "inactive")
-GOODS_STATUSES = ("posted", "assigned", "delivered", "cancelled")
+GOODS_STATUSES = ("posted", "paused", "assigned", "delivered", "cancelled")
 BOOKING_STATUSES = ("pending", "accepted", "rejected", "cancelled", "completed")
 
 

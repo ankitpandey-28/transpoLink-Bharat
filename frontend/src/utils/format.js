@@ -15,6 +15,8 @@ const VEHICLE_LABELS = {
   tempo: 'tempo'
 };
 
+export const VEHICLE_TYPES = Object.keys(VEHICLE_LABELS);
+
 export const vehicleLabel = (t, type) => t(VEHICLE_LABELS[type] || type || 'truck');
 
 // What people choose in the forms, and the vehicle type that is saved for it
@@ -30,6 +32,10 @@ export const TRUCK_OPTIONS = [
   { value: 'refrigerated', vehicleType: 'container', en: 'Refrigerated / Cold Storage', hi: 'रेफ्रिजरेटेड / कोल्ड स्टोरेज' },
   { value: 'tempo', vehicleType: 'tempo', en: 'Tempo / Auto Rickshaw (Small loads)', hi: 'टेम्पो / ऑटो रिक्शा (छोटा सामान)' }
 ];
+
+// Booked and delivered listings stay as they were agreed
+export const isOpen = (listing) => ['available', 'posted'].includes(listing.status);
+export const canChange = (listing) => isOpen(listing) || ['maintenance', 'paused'].includes(listing.status);
 
 // "Surat" or "Surat, Gujarat". The forms save "India" when no state is typed.
 export const placeLabel = (place) =>

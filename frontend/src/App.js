@@ -18,6 +18,8 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import MyListings from './pages/MyListings';
 import Bookings from './pages/Bookings';
+import EditListing from './pages/EditListing';
+import Profile from './pages/Profile';
 import NotFound from './pages/NotFound';
 // LiveTracking removed as per requirement
 // import LiveTracking from './pages/LiveTracking';
@@ -52,6 +54,21 @@ function App() {
               <Route path="/my-listings" element={
                 <PrivateRoute>
                   <MyListings />
+                </PrivateRoute>
+              } />
+              <Route path="/my-listings/trucks/:id/edit" element={
+                <PrivateRoute>
+                  <EditListing kind="truck" />
+                </PrivateRoute>
+              } />
+              <Route path="/my-listings/goods/:id/edit" element={
+                <PrivateRoute>
+                  <EditListing kind="goods" />
+                </PrivateRoute>
+              } />
+              <Route path="/profile" element={
+                <PrivateRoute>
+                  <Profile />
                 </PrivateRoute>
               } />
               <Route path="/bookings" element={
