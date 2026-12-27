@@ -74,6 +74,7 @@ export const UserProvider = ({ children }) => {
       
       // Auth Forms
       signIn: 'Sign In',
+      signInToContact: 'Sign in to contact',
       signUp: 'Sign Up',
       signInToAccount: 'Sign in to your account',
       joinTranspoLink: 'Join TranspoLink',
@@ -416,6 +417,7 @@ export const UserProvider = ({ children }) => {
       
       // Auth Forms
       signIn: 'साइन इन',
+      signInToContact: 'संपर्क करने के लिए साइन इन करें',
       signUp: 'साइन अप',
       signInToAccount: 'अपने खाते में साइन इन करें',
       joinTranspoLink: 'TranspoLink में शामिल हों',

@@ -9,8 +9,6 @@ import {
   Star,
   Filter,
   Search,
-  Phone,
-  Mail,
   Shield,
   DollarSign,
 } from "lucide-react";
@@ -18,6 +16,7 @@ import { useUser } from '../context/UserContext';
 import { trucksAPI } from '../utils/api';
 import toast from 'react-hot-toast';
 import BookingModal from '../components/BookingModal';
+import ContactButtons from '../components/ContactButtons';
 
 const AvailableTrucks = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -480,40 +479,10 @@ const AvailableTrucks = () => {
                           <Truck className="w-5 h-5" />
                           Book This Truck
                         </button>
-                        <div className="flex gap-2">
-                          <a
-                            href={`tel:${truck.driverContact?.phone || truck.postedBy?.phone}`}
-                            className="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center justify-center gap-2 text-sm"
-                          >
-                            <Phone className="w-4 h-4" />
-                            Call
-                          </a>
-                          <a
-                            href={`mailto:${truck.postedBy?.email}`}
-                            className="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center justify-center gap-2 text-sm"
-                          >
-                            <Mail className="w-4 h-4" />
-                            Email
-                          </a>
-                        </div>
+                        <ContactButtons phone={truck.driverContact?.phone || truck.postedBy?.phone} email={truck.postedBy?.email} secondary />
                       </div>
                     ) : (
-                      <div className="flex gap-2">
-                        <a
-                          href={`tel:${truck.driverContact?.phone || truck.postedBy?.phone}`}
-                          className="flex-1 bg-primary-green text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center justify-center gap-2"
-                        >
-                          <Phone className="w-4 h-4" />
-                          {t('call')}
-                        </a>
-                        <a
-                          href={`mailto:${truck.postedBy?.email}`}
-                          className="flex-1 bg-primary-orange text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition-colors duration-200 flex items-center justify-center gap-2"
-                        >
-                          <Mail className="w-4 h-4" />
-                          {t('email')}
-                        </a>
-                      </div>
+                      <ContactButtons phone={truck.driverContact?.phone || truck.postedBy?.phone} email={truck.postedBy?.email} />
                     )}
                     {/* Additional Info */}
                     <div className="mt-3 text-center">

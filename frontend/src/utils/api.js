@@ -98,12 +98,6 @@ export const authAPI = {
 // ============================================
 
 export const usersAPI = {
-  // Get all users
-  getAll: async () => {
-    const response = await api.get('/users');
-    return response.data;
-  },
-
   // Get single user
   getById: async (id) => {
     const response = await api.get(`/users/${id}`);
@@ -156,12 +150,6 @@ export const goodsAPI = {
   // Delete goods
   delete: async (id) => {
     const response = await api.delete(`/goods/${id}`);
-    return response.data;
-  },
-
-  // Assign driver to goods
-  assignDriver: async (id, driverId) => {
-    const response = await api.post(`/goods/${id}/assign`, { driverId });
     return response.data;
   }
 };

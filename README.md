@@ -7,18 +7,14 @@ A logistics platform that connects businesses moving goods with truck drivers an
 
 ![React](https://img.shields.io/badge/React_18-20232A?logo=react&logoColor=61DAFB)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
-![Backend: moving to FastAPI](https://img.shields.io/badge/backend-moving_to_FastAPI-009688?logo=fastapi&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
 [Features](#-features) · [Run locally](#-run-locally) · [API](#-api) · [Documentation](#-documentation)
 
 <img src="docs/images/home.png" alt="TranspoLink Bharat home page with truck search" width="90%">
 
 </div>
-
-> [!WARNING]
-> **The backend is being rewritten in FastAPI and is not in this repository yet.** Until it is, accounts, listings and
-> bookings do not work. The earlier Node.js backend is in the
-> [Git history](https://github.com/ankitpandey-28/transpoLink-Bharat/tree/38bdb9c/backend).
 
 ## ✨ Features
 
@@ -50,37 +46,65 @@ flowchart LR
 | Layer | Technology |
 |---|---|
 | **Frontend** | React 18, React Router, Tailwind CSS, Framer Motion, Axios |
-| **Backend** | FastAPI (planned) |
+| **Backend** | FastAPI, SQLAlchemy, Alembic, JWT, bcrypt |
+| **Database** | PostgreSQL |
 
 ## 🚀 Run locally
 
-You need Node.js. This starts the frontend only:
+You need Node.js, Python 3.11 or newer, and PostgreSQL.
+
+**1. Create a database** named `transpolink`, in pgAdmin or with:
+
+```bash
+createdb -U postgres transpolink
+```
+
+**2. Start the backend**
 
 ```bash
 git clone https://github.com/ankitpandey-28/transpoLink-Bharat.git
+cd transpoLink-Bharat/backend
+python -m venv .venv
+.venv\Scripts\activate          # macOS or Linux: source .venv/bin/activate
+pip install -r requirements.txt
+copy .env.example .env          # macOS or Linux: cp .env.example .env
+```
+
+Set your PostgreSQL password and a `JWT_SECRET` in `.env`, then run:
+
+```bash
+alembic upgrade head
+uvicorn app.main:app --reload --port 5000
+```
+
+**3. Start the frontend** in a second terminal
+
+```bash
 cd transpoLink-Bharat/frontend
 npm install
 npm start
 ```
 
-Open <http://localhost:3000>. The frontend calls `http://localhost:5000/api` unless you set `REACT_APP_API_URL`.
+Open <http://localhost:3000>. The API has interactive documentation at <http://localhost:5000/api/docs>.
 
 ## 🔌 API
-
-The frontend expects these endpoints from the new backend:
 
 | Path | Purpose |
 |---|---|
 | `GET /api/health` | Check that the server is running |
 | `/api/auth` | Register, sign in, sign out and get the current user |
+| `/api/users/{id}` | View, update and delete your account |
 | `/api/goods` | List, view, post, update and delete goods |
 | `/api/trucks` | List, view, post, update and delete trucks |
 | `/api/bookings` | Create, list, accept, reject, cancel and complete bookings |
+
+Phone numbers and emails are only sent to signed-in users. More in the [backend README](backend/README.md).
 
 ## 📁 Project structure
 
 ```text
 transpoLink-Bharat/
+├── backend/    FastAPI app, database migrations and tests
 ├── frontend/   React app
 └── docs/       Guides
 ```

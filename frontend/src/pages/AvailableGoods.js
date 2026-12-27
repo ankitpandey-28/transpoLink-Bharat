@@ -8,8 +8,6 @@ import {
   Scale, 
   Filter, 
   Search,
-  Phone,
-  Mail,
   Shield,
   ArrowUpDown,
   DollarSign,
@@ -19,6 +17,7 @@ import { useUser } from '../context/UserContext';
 import { goodsAPI } from '../utils/api';
 import toast from 'react-hot-toast';
 import BookingModal from '../components/BookingModal';
+import ContactButtons from '../components/ContactButtons';
 
 const AvailableGoods = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -462,40 +461,10 @@ const AvailableGoods = () => {
                           <Package className="w-5 h-5" />
                           Book This Goods
                         </button>
-                        <div className="flex gap-2">
-                          <a 
-                            href={`tel:${item.contactPerson?.phone || item.postedBy?.phone}`}
-                            className="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center justify-center gap-2 text-sm"
-                          >
-                            <Phone className="w-4 h-4" />
-                            Call
-                          </a>
-                          <a 
-                            href={`mailto:${item.postedBy?.email}`}
-                            className="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors duration-200 flex items-center justify-center gap-2 text-sm"
-                          >
-                            <Mail className="w-4 h-4" />
-                            Email
-                          </a>
-                        </div>
+                        <ContactButtons phone={item.contactPerson?.phone || item.postedBy?.phone} email={item.postedBy?.email} secondary />
                       </div>
                     ) : (
-                      <div className="flex gap-2">
-                        <a 
-                          href={`tel:${item.contactPerson?.phone || item.postedBy?.phone}`}
-                          className="flex-1 bg-primary-green text-white py-2 px-4 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center justify-center gap-2"
-                        >
-                          <Phone className="w-4 h-4" />
-                          {t('call')}
-                        </a>
-                        <a 
-                          href={`mailto:${item.postedBy?.email}`}
-                          className="flex-1 bg-primary-orange text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition-colors duration-200 flex items-center justify-center gap-2"
-                        >
-                          <Mail className="w-4 h-4" />
-                          {t('email')}
-                        </a>
-                      </div>
+                      <ContactButtons phone={item.contactPerson?.phone || item.postedBy?.phone} email={item.postedBy?.email} />
                     )}
 
                     {/* Navigation Button */}

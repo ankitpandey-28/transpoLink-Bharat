@@ -4,6 +4,12 @@ frontend/node_modules/
 backend/node_modules/
 */node_modules/
 
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
 # Environment Variables
 .env
 .env.local

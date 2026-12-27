@@ -9,11 +9,11 @@ import {
   Phone
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
-import { trucksAPI, goodsAPI } from '../utils/api';
+import { trucksAPI, goodsAPI, getErrorMessage } from '../utils/api';
 import toast from 'react-hot-toast';
 
 const MyListings = () => {
-  const { user, userType } = useUser();
+  const { userType } = useUser();
   const [myTrucks, setMyTrucks] = useState([]);
   const [myGoods, setMyGoods] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,30 +22,20 @@ const MyListings = () => {
   const fetchMyListings = useCallback(async () => {
     setLoading(true);
     try {
-      // Fetch all trucks and goods, then filter by user
       const [trucksResponse, goodsResponse] = await Promise.all([
-        trucksAPI.getAll(),
-        goodsAPI.getAll()
+        trucksAPI.getAll({ mine: true }),
+        goodsAPI.getAll({ mine: true })
       ]);
 
-      // Filter to show only current user's listings
-      const userTrucks = (trucksResponse.data || []).filter(
-        truck => truck.postedBy && truck.postedBy._id === user?._id
-      );
-      
-      const userGoods = (goodsResponse.data || []).filter(
-        goods => goods.postedBy && goods.postedBy._id === user?._id
-      );
-
-      setMyTrucks(userTrucks);
-      setMyGoods(userGoods);
+      setMyTrucks(trucksResponse.data || []);
+      setMyGoods(goodsResponse.data || []);
     } catch (error) {
       console.error('Failed to fetch listings:', error);
       toast.error('Failed to load your listings');
     } finally {
       setLoading(false);
     }
-  }, [user?._id]);
+  }, []);
 
   useEffect(() => {
     fetchMyListings();
@@ -62,7 +52,7 @@ const MyListings = () => {
       setMyTrucks(myTrucks.filter(truck => truck._id !== truckId));
     } catch (error) {
       console.error('Failed to delete truck:', error);
-      toast.error('Failed to delete truck listing');
+      toast.error(getErrorMessage(error, 'Failed to delete truck listing'));
     }
   };
 
@@ -77,7 +67,7 @@ const MyListings = () => {
       setMyGoods(myGoods.filter(goods => goods._id !== goodsId));
     } catch (error) {
       console.error('Failed to delete goods:', error);
-      toast.error('Failed to delete goods listing');
+      toast.error(getErrorMessage(error, 'Failed to delete goods listing'));
     }
   };
 
