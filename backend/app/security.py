@@ -1,4 +1,5 @@
 """Passwords, sign-in tokens and the limit on wrong passwords."""
+import os
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -7,7 +8,7 @@ from typing import Annotated
 
 import bcrypt
 import jwt
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .config import get_settings
@@ -59,6 +60,13 @@ def require_user(viewer: Viewer) -> User:
 
 
 CurrentUser = Annotated[User, Depends(require_user)]
+
+
+def visitor_address(request: Request) -> str:
+    """Vercel sets this header itself, so visitors cannot fake it there. Elsewhere it must not be trusted."""
+    if os.environ.get("VERCEL") and (address := request.headers.get("x-vercel-forwarded-for")):
+        return address
+    return request.client.host if request.client else ""
 
 
 class AttemptLimiter:

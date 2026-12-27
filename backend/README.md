@@ -51,7 +51,9 @@ In PowerShell use `$env:TEST_DATABASE_URL = "..."`, and on macOS or Linux use `e
 
 ## Going live
 
+To use Vercel and Neon, follow the [hosting guide](../docs/DEPLOY.md). On another host:
+
 - Run `alembic upgrade head` before starting a new version.
 - Behind a proxy, start Uvicorn with `--proxy-headers`, and set `--forwarded-allow-ips` to the proxy's address, so that the
   wrong-password limit sees each visitor's own address.
-- That limit is counted separately by each server process.
+- The wrong-password limit is counted separately by each server process.

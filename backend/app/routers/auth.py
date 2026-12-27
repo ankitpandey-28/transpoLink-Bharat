@@ -4,7 +4,7 @@ from sqlalchemy import select
 from ..db import DB
 from ..models import User
 from ..schemas import Account, Login, One, Register, Reply, SignedIn
-from ..security import CurrentUser, create_token, hash_password, login_limiter, password_matches
+from ..security import CurrentUser, create_token, hash_password, login_limiter, password_matches, visitor_address
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -27,7 +27,7 @@ def register(body: Register, db: DB):
 @router.post("/login", response_model=One[SignedIn])
 def login(body: Login, request: Request, db: DB):
     email = body.email.strip().lower()
-    key = (request.client.host if request.client else "", email)
+    key = (visitor_address(request), email)
     if not login_limiter.add(key):
         raise HTTPException(429, "Too many attempts. Please try again in 15 minutes.")
     user = db.scalar(select(User).where(User.email == email, User.is_active))
