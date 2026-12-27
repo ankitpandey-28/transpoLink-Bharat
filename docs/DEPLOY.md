@@ -8,11 +8,8 @@ made from this one repository. Both have free plans; Vercel's is for personal, n
 
 ## Before you start
 
-Anyone can open the site once it is online. Check that you are happy to show:
-
-- the phone numbers and address in `frontend/src/components/Footer.js`, `frontend/src/pages/Contact.js` and
-  `frontend/src/context/UserContext.js`
-- where the contact form sends messages: the EmailJS account used in `frontend/src/pages/Contact.js`
+Check where the contact form sends messages: the EmailJS account used in `frontend/src/pages/Contact.js` must be yours.
+The website also shows the email address in that file and in `frontend/src/components/Footer.js`.
 
 Members' phone numbers and emails in listings are only shown to people who are signed in.
 

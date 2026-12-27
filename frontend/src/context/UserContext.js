@@ -161,7 +161,6 @@ export const UserProvider = ({ children }) => {
       heavyEquipment: 'Heavy Equipment',
       crossCountryShipping: 'Cross-Country Shipping',
       contactUs: 'Contact Us',
-      address: 'Hostel A, Thapar University, 147004',
       
       // Available Goods Page
       availableGoods: 'Available Goods',
@@ -321,12 +320,7 @@ export const UserProvider = ({ children }) => {
       contactUsDescription: 'Have questions? We\'re here to help. Reach out to us anytime.',
       getInTouch: 'Get in Touch',
       getInTouchDescription: 'We\'re available 24/7 to assist you with any questions or concerns.',
-      phone: 'Phone',
-      phoneDescription: 'Available 24/7 for urgent inquiries',
       emailResponseTime: 'We respond within 24 hours',
-      office: 'Office',
-      officeAddress: 'Hostel A, Thapar University, 147004',
-      officeVisitHours: 'Visit us Mon-Fri, 9 AM - 6 PM',
 
       // Contact Page - FAQs
       faq1Question: 'How do I post goods for transport?',
@@ -407,7 +401,6 @@ export const UserProvider = ({ children }) => {
       closeMenu: 'Close menu',
       accountMenu: 'Account menu',
       changeLanguage: 'हिंदी में बदलें',
-      whatsappUs: 'WhatsApp Us',
       pleaseSignIn: 'Please sign in to continue',
       pageNotFound: 'Page not found',
       pageNotFoundDescription: 'This page does not exist or has been moved.',
@@ -545,8 +538,7 @@ export const UserProvider = ({ children }) => {
       message: 'Message',
       messagePlaceholder: 'Tell us how we can help you...',
       sendMessage: 'Send Message',
-      messageFailed: 'Your message could not be sent. Please try again, or call or email us.',
-      officeLocation: 'Our Office Location',
+      messageFailed: 'Your message could not be sent. Please try again, or email us.',
       faqTitle: 'Frequently Asked Questions',
       faqDescription: 'Find quick answers to common questions about our services.',
 
@@ -685,7 +677,6 @@ export const UserProvider = ({ children }) => {
       heavyEquipment: 'भारी उपकरण',
       crossCountryShipping: 'क्रॉस-कंट्री शिपिंग',
       contactUs: 'हमसे संपर्क करें',
-      address: 'छात्रावास ए, थापर विश्वविद्यालय, 147004',
 
       // Available Goods Page
       availableGoods: 'उपलब्ध सामान',
@@ -845,12 +836,7 @@ export const UserProvider = ({ children }) => {
       contactUsDescription: 'क्या आपके पास प्रश्न हैं? हम मदद के लिए यहां हैं। किसी भी समय हमसे संपर्क करें।',
       getInTouch: 'संपर्क में रहें',
       getInTouchDescription: 'हम किसी भी प्रश्न या चिंता में आपकी सहायता के लिए 24/7 उपलब्ध हैं।',
-      phone: 'फोन',
-      phoneDescription: 'तत्काल पूछताछ के लिए 24/7 उपलब्ध',
       emailResponseTime: 'हम 24 घंटे के भीतर जवाब देते हैं',
-      office: 'कार्यालय',
-      officeAddress: 'छात्रावास ए, थापर विश्वविद्यालय, 147004',
-      officeVisitHours: 'सोमवार-शुक्रवार, सुबह 9 बजे - शाम 6 बजे हमसे मिलें',
 
       // Contact Page - FAQs
       faq1Question: 'मैं परिवहन के लिए सामान कैसे पोस्ट करूं?',
@@ -931,7 +917,6 @@ export const UserProvider = ({ children }) => {
       closeMenu: 'मेनू बंद करें',
       accountMenu: 'खाता मेनू',
       changeLanguage: 'Switch to English',
-      whatsappUs: 'व्हाट्सएप करें',
       pleaseSignIn: 'जारी रखने के लिए कृपया साइन इन करें',
       pageNotFound: 'पेज नहीं मिला',
       pageNotFoundDescription: 'यह पेज मौजूद नहीं है या हटा दिया गया है।',
@@ -1069,8 +1054,7 @@ export const UserProvider = ({ children }) => {
       message: 'संदेश',
       messagePlaceholder: 'बताएं कि हम आपकी कैसे मदद कर सकते हैं...',
       sendMessage: 'संदेश भेजें',
-      messageFailed: 'आपका संदेश नहीं भेजा जा सका। कृपया फिर से प्रयास करें, या हमें कॉल या ईमेल करें।',
-      officeLocation: 'हमारा कार्यालय',
+      messageFailed: 'आपका संदेश नहीं भेजा जा सका। कृपया फिर से प्रयास करें, या हमें ईमेल करें।',
       faqTitle: 'अक्सर पूछे जाने वाले प्रश्न',
       faqDescription: 'हमारी सेवाओं के बारे में आम सवालों के जवाब पाएं।',
 

@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Mail, 
-  Phone, 
-  MapPin, 
   Send, 
   CheckCircle,
   AlertCircle,
@@ -88,15 +86,6 @@ const Contact = () => {
 
   const contactInfo = [
     {
-      icon: <Phone className="w-6 h-6" />,
-      title: t('phone'),
-      details: [
-        <a key="phone1" href="tel:+919931082500" className="text-primary-green hover:underline">+91 99310 82500</a>,
-        <a key="phone2" href="tel:+919418141428" className="text-primary-green hover:underline">+91 94181 41428</a>
-      ],
-      description: t('phoneDescription')
-    },
-    {
       icon: <Mail className="w-6 h-6" />,
       title: t('email'),
       details: [
@@ -111,22 +100,6 @@ const Contact = () => {
         </a>
       ],
       description: t('emailResponseTime')
-    },
-    {
-      icon: <MapPin className="w-6 h-6" />,
-      title: t('office'),
-      details: [
-        <a 
-          key="office" 
-          href="https://www.google.com/maps/search/?api=1&query=Hostel+A+Thapar+University+Patiala+147004" 
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary-green hover:underline hover:text-primary-orange transition-colors duration-200 cursor-pointer font-medium"
-        >
-          {t('officeAddress')}
-        </a>
-      ],
-      description: t('officeVisitHours')
     }
   ];
 
@@ -188,7 +161,7 @@ const Contact = () => {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="max-w-md mx-auto">
             {contactInfo.map((info, index) => (
               <motion.div
                 key={index}
@@ -222,10 +195,10 @@ const Contact = () => {
         </div>
       </section>
 
-      {/* Contact Form & Location */}
+      {/* Contact Form */}
       <section className="py-20 bg-gray-50 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div className="max-w-3xl mx-auto">
             {/* Contact Form */}
             <motion.div
               initial={{ opacity: 0, x: -50 }}
@@ -369,36 +342,6 @@ const Contact = () => {
                     )}
                   </form>
                 )}
-              </div>
-            </motion.div>
-
-            {/* Location & Office Info with updated Google Maps Satellite View */}
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-              className="space-y-8"
-            >
-              <div className="card">
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">
-                  {t('officeLocation')}
-                </h3>
-                <div className="rounded-lg overflow-hidden h-64 shadow-lg">
-                  <iframe
-                    title="Hostel A, Thapar University"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3540.117297188479!2d76.364528!3d30.351305!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390fedb46635cc9f%3A0x32d69678ce5d7825!2sThapar%20University!5e0!3m2!1sen!2sin!4v1704000000000!5m2!1sen!2sin"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  ></iframe>
-                </div>
-                <p className="text-sm text-gray-500 mt-2">
-                  {t('officeAddress')}
-                </p>
               </div>
             </motion.div>
           </div>

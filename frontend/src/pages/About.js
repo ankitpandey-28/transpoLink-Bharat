@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Quote, Mail, Phone } from "lucide-react";
+import { Quote, Mail } from "lucide-react";
 
 const About = () => {
   const team = [
@@ -123,15 +123,6 @@ const About = () => {
                   className="text-lg font-medium text-primary-green hover:text-primary-orange hover:underline transition-all duration-200 cursor-pointer"
                 >
                   transpolinkbharat@gmail.com
-                </a>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone className="w-6 h-6 text-primary-green" />
-                <a 
-                  href="tel:+919931082500" 
-                  className="text-lg font-medium text-primary-green hover:text-primary-orange hover:underline transition-all duration-200 cursor-pointer"
-                >
-                  +91 99310 82500
                 </a>
               </div>
             </div>

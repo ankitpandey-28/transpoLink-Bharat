@@ -3,10 +3,7 @@ import { Link } from 'react-router-dom';
 import { 
   Truck, 
   Instagram, 
-  Mail, 
-  Phone, 
-  MapPin,
-  MessageCircle
+  Mail
 } from 'lucide-react';
 import { useUser } from '../context/UserContext';
 
@@ -81,23 +78,6 @@ const Footer = () => {
             <h3 className="text-lg font-semibold">{t('contactUs')}</h3>
             <div className="space-y-3">
               <div className="flex items-center space-x-3">
-                <MapPin className="w-4 h-4 text-primary-orange flex-shrink-0" />
-                <a 
-                  href="https://www.google.com/maps/search/?api=1&query=Hostel+A+Thapar+University+Patiala+147004" 
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-300 text-sm hover:text-primary-orange transition-colors duration-200 cursor-pointer font-medium hover:underline"
-                >
-                  {t('address')}
-                </a>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Phone className="w-4 h-4 text-primary-orange flex-shrink-0" />
-                <a href="tel:+919931082500" className="text-gray-300 text-sm hover:text-primary-orange transition-colors duration-200 cursor-pointer font-medium hover:underline">
-                  +91 99310 82500
-                </a>
-              </div>
-              <div className="flex items-center space-x-3">
                 <Mail className="w-4 h-4 text-primary-orange flex-shrink-0" />
                 <a 
                   href="https://mail.google.com/mail/?view=cm&fs=1&to=transpolinkbharat@gmail.com&su=Inquiry from TranspoLink Website" 
@@ -106,12 +86,6 @@ const Footer = () => {
                   className="text-gray-300 text-sm hover:text-primary-orange transition-colors duration-200 cursor-pointer font-medium hover:underline"
                 >
                   transpolinkbharat@gmail.com
-                </a>
-              </div>
-              <div className="flex items-center space-x-3">
-                <MessageCircle className="w-4 h-4 text-primary-orange flex-shrink-0" />
-                <a href="https://wa.me/919931082500?text=Hello%20TranspoLink%2C%20I%20would%20like%20to%20inquire%20about%20your%20services" target="_blank" rel="noopener noreferrer" className="text-gray-300 text-sm hover:text-primary-orange transition-colors duration-200 cursor-pointer font-medium hover:underline">
-                  {t('whatsappUs')}
                 </a>
               </div>
             </div>
